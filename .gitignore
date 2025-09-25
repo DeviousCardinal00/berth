@@ -1,0 +1,7 @@
+TASK.md
+REPORT.md
+.venv/
+__pycache__/
+*.db
+opencode.jsonc
+opencode.json
