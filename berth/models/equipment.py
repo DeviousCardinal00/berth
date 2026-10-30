@@ -41,9 +41,7 @@ class Equipment(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     asset_number: Mapped[str] = mapped_column(String(60), unique=True, index=True)
-    equipment_type: Mapped[str] = mapped_column(
-        String(20), default=EquipmentType.TRAILER.value
-    )
+    equipment_type: Mapped[str] = mapped_column(String(20), default=EquipmentType.TRAILER.value)
     license_plate: Mapped[str] = mapped_column(String(30), default="")
     vin: Mapped[str] = mapped_column(String(30), default="")
     make: Mapped[str] = mapped_column(String(60), default="")
@@ -57,9 +55,7 @@ class Equipment(Base):
     current_location: Mapped[str] = mapped_column(String(120), default="")
     notes: Mapped[str] = mapped_column(String(500), default="")
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(
-        UTCDateTime, default=utcnow, onupdate=utcnow
-    )
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 
     movements: Mapped[list[EquipmentMovement]] = relationship(
         back_populates="equipment", cascade="all, delete-orphan"
@@ -80,9 +76,7 @@ class EquipmentMovement(Base):
     to_location: Mapped[str] = mapped_column(String(120), default="")
     moved_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     moved_by: Mapped[str] = mapped_column(String(80), default="")
-    appointment_id: Mapped[int | None] = mapped_column(
-        ForeignKey("appointments.id"), nullable=True
-    )
+    appointment_id: Mapped[int | None] = mapped_column(ForeignKey("appointments.id"), nullable=True)
     notes: Mapped[str] = mapped_column(String(500), default="")
 
     equipment: Mapped[Equipment] = relationship(back_populates="movements")

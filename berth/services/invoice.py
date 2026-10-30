@@ -59,7 +59,11 @@ def create_invoice(db: Session, *, carrier_id: int, currency: str = "USD") -> In
 
 
 def add_line(
-    db: Session, invoice_id: int, *, description: str, quantity: int,
+    db: Session,
+    invoice_id: int,
+    *,
+    description: str,
+    quantity: int,
     unit_price_minor: int,
 ) -> InvoiceLine:
     invoice = get_invoice(db, invoice_id)
@@ -186,11 +190,13 @@ def invoice_history(db: Session, carrier_id: int) -> list[Invoice]:
 def total_outstanding(db: Session, carrier_id: int) -> int:
     """Total outstanding balance across a carrier's unpaid invoices."""
     invoices = list_invoices(
-        db, carrier_id=carrier_id,
+        db,
+        carrier_id=carrier_id,
         status=None,
     )
     unpaid = [
-        inv for inv in invoices
+        inv
+        for inv in invoices
         if inv.status in {InvoiceStatus.ISSUED.value, InvoiceStatus.OVERDUE.value}
     ]
     return sum(outstanding_balance(inv) for inv in unpaid)
@@ -200,9 +206,7 @@ def count_by_status(db: Session) -> dict[str, int]:
     """Count invoices grouped by status."""
     from sqlalchemy import func
 
-    rows = db.execute(
-        select(Invoice.status, func.count()).group_by(Invoice.status)
-    ).all()
+    rows = db.execute(select(Invoice.status, func.count()).group_by(Invoice.status)).all()
     return {status: count for status, count in rows}
 
 
@@ -223,7 +227,11 @@ def mark_overdue(db: Session, invoice_id: int) -> Invoice:
 
 
 def create_credit_note(
-    db: Session, *, invoice_id: int | None, carrier_id: int, amount_minor: int,
+    db: Session,
+    *,
+    invoice_id: int | None,
+    carrier_id: int,
+    amount_minor: int,
     reason: str = "",
 ) -> CreditNote:
     if amount_minor <= 0:
@@ -259,9 +267,7 @@ def set_tax(invoice: Invoice, rate_percentage: Decimal) -> Invoice:
     """Apply a tax percentage to the invoice subtotal."""
     if rate_percentage < 0:
         raise ValidationError("tax rate must be non-negative")
-    invoice.tax_minor = int(
-        Decimal(invoice.subtotal_minor) * rate_percentage / Decimal(100)
-    )
+    invoice.tax_minor = int(Decimal(invoice.subtotal_minor) * rate_percentage / Decimal(100))
     invoice.total_minor = invoice.subtotal_minor + invoice.tax_minor
     return invoice
 

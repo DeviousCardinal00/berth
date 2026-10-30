@@ -24,15 +24,15 @@ def list_locations(db: Session = Depends(get_db)):
 
 @router.post("/locations", response_model=StockLocationRead, status_code=status.HTTP_201_CREATED)
 def create_location(data: StockLocationCreate, db: Session = Depends(get_db)):
-    loc = svc.create_location(
-        db, code=data.code, name=data.name, location_type=data.location_type
-    )
+    loc = svc.create_location(db, code=data.code, name=data.name, location_type=data.location_type)
     db.commit()
     return loc
 
 
 @router.get("/moves", response_model=list[InventoryMoveRead])
-def list_moves(sku_id: int | None = None, location_id: int | None = None, db: Session = Depends(get_db)):
+def list_moves(
+    sku_id: int | None = None, location_id: int | None = None, db: Session = Depends(get_db)
+):
     return svc.list_moves(db, sku_id=sku_id, location_id=location_id)
 
 
@@ -53,7 +53,11 @@ def record_move(data: InventoryMoveCreate, db: Session = Depends(get_db)):
 
 @router.get("/on-hand/{sku_id}/{location_id}")
 def on_hand(sku_id: int, location_id: int, db: Session = Depends(get_db)):
-    return {"sku_id": sku_id, "location_id": location_id, "quantity": svc.on_hand(db, sku_id, location_id)}
+    return {
+        "sku_id": sku_id,
+        "location_id": location_id,
+        "quantity": svc.on_hand(db, sku_id, location_id),
+    }
 
 
 @router.get("/locations/{location_id}/summary")

@@ -92,7 +92,9 @@ def test_mark_overdue(db_session):
 
 def test_create_credit_note(db_session):
     carrier = make_carrier(db_session, scac="INV9")
-    note = svc.create_credit_note(db_session, invoice_id=None, carrier_id=carrier.id, amount_minor=250)
+    note = svc.create_credit_note(
+        db_session, invoice_id=None, carrier_id=carrier.id, amount_minor=250
+    )
     db_session.commit()
     assert note.credit_number.startswith("CN-")
     assert note.amount_minor == 250

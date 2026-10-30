@@ -24,7 +24,9 @@ def get_location_by_code(db: Session, code: str) -> StockLocation | None:
     return db.scalar(select(StockLocation).where(StockLocation.code == code))
 
 
-def create_location(db: Session, *, code: str, name: str = "", location_type: str = "rack") -> StockLocation:
+def create_location(
+    db: Session, *, code: str, name: str = "", location_type: str = "rack"
+) -> StockLocation:
     if get_location_by_code(db, code) is not None:
         raise ConflictError(f"Location {code} already exists")
     loc = StockLocation(code=code, name=name, location_type=location_type)

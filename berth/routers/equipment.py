@@ -60,13 +60,17 @@ def update_equipment(equipment_id: int, data: EquipmentUpdate, db: Session = Dep
 
 
 @router.post("/{equipment_id}/status", response_model=EquipmentRead)
-def set_equipment_status(equipment_id: int, status_: str = Query(..., alias="status"), db: Session = Depends(get_db)):
+def set_equipment_status(
+    equipment_id: int, status_: str = Query(..., alias="status"), db: Session = Depends(get_db)
+):
     equipment = svc.set_equipment_status(db, equipment_id, status_)
     db.commit()
     return equipment
 
 
-@router.post("/movements", response_model=EquipmentMovementRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/movements", response_model=EquipmentMovementRead, status_code=status.HTTP_201_CREATED
+)
 def record_movement(data: EquipmentMovementCreate, db: Session = Depends(get_db)):
     movement = svc.record_movement(db, data)
     db.commit()
@@ -78,7 +82,9 @@ def list_movements(equipment_id: int, db: Session = Depends(get_db)):
     return svc.list_movements(db, equipment_id)
 
 
-@router.post("/maintenance", response_model=EquipmentMaintenanceRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/maintenance", response_model=EquipmentMaintenanceRead, status_code=status.HTTP_201_CREATED
+)
 def schedule_maintenance(data: EquipmentMaintenanceCreate, db: Session = Depends(get_db)):
     maintenance = svc.schedule_maintenance(db, data)
     db.commit()

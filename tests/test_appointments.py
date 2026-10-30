@@ -52,9 +52,7 @@ def test_create_appointment_end_before_start(db_session):
     with pytest.raises(ValidationError):
         svc.create_appointment(
             db_session,
-            AppointmentCreate(
-                carrier_id=carrier_id, scheduled_start=end, scheduled_end=start
-            ),
+            AppointmentCreate(carrier_id=carrier_id, scheduled_start=end, scheduled_end=start),
         )
 
 

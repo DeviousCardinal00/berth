@@ -11,8 +11,14 @@ from berth.timeutil import utcnow
 
 
 def enqueue(
-    db: Session, *, recipient: str, subject: str, body: str,
-    channel: str = "email", entity_type: str = "", entity_id: int = 0,
+    db: Session,
+    *,
+    recipient: str,
+    subject: str,
+    body: str,
+    channel: str = "email",
+    entity_type: str = "",
+    entity_id: int = 0,
 ) -> Notification:
     note = Notification(
         recipient=recipient,
@@ -29,7 +35,11 @@ def enqueue(
 
 
 def list_pending(db: Session, *, channel: str | None = None) -> list[Notification]:
-    stmt = select(Notification).where(Notification.status == "pending").order_by(Notification.created_at)
+    stmt = (
+        select(Notification)
+        .where(Notification.status == "pending")
+        .order_by(Notification.created_at)
+    )
     if channel is not None:
         stmt = stmt.where(Notification.channel == channel)
     return list(db.scalars(stmt))
@@ -79,8 +89,13 @@ def enqueue_webhook(
 ) -> Notification:
     """Enqueue a webhook notification (channel=webhook)."""
     return enqueue(
-        db, recipient=url, subject="", body=payload, channel="webhook",
-        entity_type=entity_type, entity_id=entity_id,
+        db,
+        recipient=url,
+        subject="",
+        body=payload,
+        channel="webhook",
+        entity_type=entity_type,
+        entity_id=entity_id,
     )
 
 

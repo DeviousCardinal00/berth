@@ -19,7 +19,9 @@ router = APIRouter(prefix="/receiving", tags=["receiving"])
 
 
 @router.get("", response_model=list[ReceivingOrderRead])
-def list_orders(carrier_id: int | None = None, order_status: str | None = None, db: Session = Depends(get_db)):
+def list_orders(
+    carrier_id: int | None = None, order_status: str | None = None, db: Session = Depends(get_db)
+):
     return svc.list_orders(db, carrier_id=carrier_id, status=order_status)
 
 
@@ -35,7 +37,9 @@ def create_order(data: ReceivingOrderCreate, db: Session = Depends(get_db)):
     return order
 
 
-@router.post("/{order_id}/lines", response_model=ReceivingLineRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{order_id}/lines", response_model=ReceivingLineRead, status_code=status.HTTP_201_CREATED
+)
 def add_line(order_id: int, data: ReceivingLineCreate, db: Session = Depends(get_db)):
     line = svc.add_line(db, order_id, sku_id=data.sku_id, expected_quantity=data.expected_quantity)
     db.commit()
@@ -57,7 +61,9 @@ def at_dock(order_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/{order_id}/lines/{line_id}/receive", response_model=ReceivingLineRead)
-def receive_line(order_id: int, line_id: int, data: ReceiveLineRequest, db: Session = Depends(get_db)):
+def receive_line(
+    order_id: int, line_id: int, data: ReceiveLineRequest, db: Session = Depends(get_db)
+):
     line = svc.receive_line(db, order_id, line_id, data.quantity)
     db.commit()
     return line

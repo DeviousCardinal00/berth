@@ -80,7 +80,9 @@ def test_rule_priority_order(db_session):
         db_session, DockAssignmentRuleCreate(dock_id=dock.id, operation=None, priority=100)
     )
     db_session.commit()
-    match = svc.find_matching_rule(db_session, carrier_id=None, operation="receiving", dock_id=dock.id)
+    match = svc.find_matching_rule(
+        db_session, carrier_id=None, operation="receiving", dock_id=dock.id
+    )
     assert match.id == high.id
 
 
@@ -89,7 +91,10 @@ def test_catchall_rule_matches_any(db_session):
     db_session.commit()
     rule = svc.add_assignment_rule(db_session, DockAssignmentRuleCreate(dock_id=dock.id))
     db_session.commit()
-    assert svc.find_matching_rule(db_session, carrier_id=5, operation="shipping", dock_id=dock.id).id == rule.id
+    assert (
+        svc.find_matching_rule(db_session, carrier_id=5, operation="shipping", dock_id=dock.id).id
+        == rule.id
+    )
 
 
 def test_delete_rule(db_session):

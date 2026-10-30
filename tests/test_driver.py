@@ -60,9 +60,7 @@ def test_start_hos_closes_open(db_session):
         db_session, HosLogCreate(driver_id=d.id, status="driving", start_at=now)
     )
     db_session.commit()
-    svc.start_hos_log(
-        db_session, HosLogCreate(driver_id=d.id, status="off_duty", start_at=now)
-    )
+    svc.start_hos_log(db_session, HosLogCreate(driver_id=d.id, status="off_duty", start_at=now))
     db_session.commit()
     from berth.models import HosLog
 

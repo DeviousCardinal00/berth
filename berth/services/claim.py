@@ -26,9 +26,7 @@ def get_claim(db: Session, claim_id: int) -> DamageClaim:
 
 
 def get_claim_by_number(db: Session, claim_number: str) -> DamageClaim | None:
-    return db.scalar(
-        select(DamageClaim).where(DamageClaim.claim_number == claim_number)
-    )
+    return db.scalar(select(DamageClaim).where(DamageClaim.claim_number == claim_number))
 
 
 def create_claim(
@@ -109,17 +107,13 @@ def list_photos(db: Session, claim_id: int) -> list[ClaimPhoto]:
     get_claim(db, claim_id)
     return list(
         db.scalars(
-            select(ClaimPhoto)
-            .where(ClaimPhoto.claim_id == claim_id)
-            .order_by(ClaimPhoto.taken_at)
+            select(ClaimPhoto).where(ClaimPhoto.claim_id == claim_id).order_by(ClaimPhoto.taken_at)
         )
     )
 
 
 def claim_counts_by_status(db: Session) -> dict[str, int]:
-    rows = db.execute(
-        select(DamageClaim.status, func.count()).group_by(DamageClaim.status)
-    ).all()
+    rows = db.execute(select(DamageClaim.status, func.count()).group_by(DamageClaim.status)).all()
     return {status: count for status, count in rows}
 
 
@@ -136,8 +130,6 @@ def _audit(
     user_id: int | None,
     changes: dict,
 ) -> None:
-    log = AuditLog(
-        entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id
-    )
+    log = AuditLog(entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id)
     log.set_changes(changes)
     db.add(log)

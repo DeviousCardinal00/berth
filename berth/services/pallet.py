@@ -32,7 +32,11 @@ def get_sku_by_code(db: Session, code: str) -> Sku | None:
 
 
 def create_sku(
-    db: Session, *, sku: str, description: str = "", unit_of_measure: str = "EA",
+    db: Session,
+    *,
+    sku: str,
+    description: str = "",
+    unit_of_measure: str = "EA",
     weight_kg: float = 0.0,
 ) -> Sku:
     if get_sku_by_code(db, sku) is not None:
@@ -115,9 +119,7 @@ def clear_location(db: Session, pallet_id: int) -> Pallet:
 
 def pallets_in_location(db: Session, location_id: int) -> list[Pallet]:
     """List pallets at a given stock location."""
-    return list(
-        db.scalars(select(Pallet).where(Pallet.location_id == location_id))
-    )
+    return list(db.scalars(select(Pallet).where(Pallet.location_id == location_id)))
 
 
 def total_pallet_quantity(db: Session, *, sku_id: int | None = None) -> int:

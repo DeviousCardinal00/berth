@@ -28,7 +28,8 @@ def test_appointment_duration(db_session):
     appt = appt_svc.create_appointment(
         db_session,
         AppointmentCreate(
-            carrier_id=carrier.id, scheduled_start=start,
+            carrier_id=carrier.id,
+            scheduled_start=start,
             scheduled_end=start + timedelta(minutes=90),
         ),
     )
@@ -43,7 +44,9 @@ def test_reschedule_appointment(db_session):
     appt = appt_svc.create_appointment(
         db_session,
         AppointmentCreate(
-            carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start,
+            carrier_id=carrier.id,
+            dock_id=dock.id,
+            scheduled_start=start,
             scheduled_end=start + timedelta(hours=1),
         ),
     )
@@ -62,7 +65,9 @@ def test_reschedule_terminal_rejected(db_session):
     appt = appt_svc.create_appointment(
         db_session,
         AppointmentCreate(
-            carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start,
+            carrier_id=carrier.id,
+            dock_id=dock.id,
+            scheduled_start=start,
             scheduled_end=start + timedelta(hours=1),
         ),
     )
@@ -80,7 +85,8 @@ def test_count_by_status(db_session):
         db_session,
         AppointmentCreate(
             carrier_id=make_carrier(db_session, scac="CNT2").id,
-            scheduled_start=start, scheduled_end=start + timedelta(hours=1),
+            scheduled_start=start,
+            scheduled_end=start + timedelta(hours=1),
         ),
     )
     db_session.commit()
@@ -96,8 +102,10 @@ def test_assign_dock_wrong_operation_rejected(db_session):
     appt = appt_svc.create_appointment(
         db_session,
         AppointmentCreate(
-            carrier_id=carrier.id, operation="shipping",
-            scheduled_start=start, scheduled_end=start + timedelta(hours=1),
+            carrier_id=carrier.id,
+            operation="shipping",
+            scheduled_start=start,
+            scheduled_end=start + timedelta(hours=1),
         ),
     )
     db_session.commit()
@@ -120,7 +128,9 @@ def test_dock_busy_after_appointment(db_session):
     appt_svc.create_appointment(
         db_session,
         AppointmentCreate(
-            carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start,
+            carrier_id=carrier.id,
+            dock_id=dock.id,
+            scheduled_start=start,
             scheduled_end=start + timedelta(hours=1),
         ),
     )
@@ -169,7 +179,9 @@ def test_detention_rounded(db_session):
     appt = appt_svc.create_appointment(
         db_session,
         AppointmentCreate(
-            carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start,
+            carrier_id=carrier.id,
+            dock_id=dock.id,
+            scheduled_start=start,
             scheduled_end=start + timedelta(hours=1),
         ),
     )
@@ -177,8 +189,12 @@ def test_detention_rounded(db_session):
     gate_svc.check_in(db_session, appt.id, at=start)
     db_session.commit()
     record = detention_svc.compute_detention_rounded(
-        db_session, appt.id, free_minutes=0, rate_per_increment_minor=100,
-        increment_minutes=15, end_at=start + timedelta(minutes=20),
+        db_session,
+        appt.id,
+        free_minutes=0,
+        rate_per_increment_minor=100,
+        increment_minutes=15,
+        end_at=start + timedelta(minutes=20),
     )
     db_session.commit()
     assert record.billable_minutes == 30
@@ -198,7 +214,9 @@ def test_unbilled_total(db_session):
     appt = appt_svc.create_appointment(
         db_session,
         AppointmentCreate(
-            carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start,
+            carrier_id=carrier.id,
+            dock_id=dock.id,
+            scheduled_start=start,
             scheduled_end=start + timedelta(hours=1),
         ),
     )
@@ -206,7 +224,10 @@ def test_unbilled_total(db_session):
     gate_svc.check_in(db_session, appt.id, at=start)
     db_session.commit()
     detention_svc.compute_detention(
-        db_session, appt.id, free_minutes=0, rate_per_minute_minor=10,
+        db_session,
+        appt.id,
+        free_minutes=0,
+        rate_per_minute_minor=10,
         end_at=start + timedelta(minutes=30),
     )
     db_session.commit()

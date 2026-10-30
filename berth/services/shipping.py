@@ -61,16 +61,16 @@ def add_line(
         raise NotFoundError(f"SKU {sku_id} not found")
     if expected_quantity < 0:
         raise ValidationError("expected_quantity must be non-negative")
-    line = ShippingOrderLine(
-        order_id=order.id, sku_id=sku_id, expected_quantity=expected_quantity
-    )
+    line = ShippingOrderLine(order_id=order.id, sku_id=sku_id, expected_quantity=expected_quantity)
     db.add(line)
     db.flush()
     return line
 
 
 def start_picking(db: Session, order_id: int) -> ShippingOrder:
-    return _transition(db, order_id, ShippingStatus.PICKING.value, from_={ShippingStatus.DRAFT.value})
+    return _transition(
+        db, order_id, ShippingStatus.PICKING.value, from_={ShippingStatus.DRAFT.value}
+    )
 
 
 def ship_line(db: Session, order_id: int, line_id: int, quantity: int) -> ShippingOrderLine:
@@ -94,9 +94,7 @@ def stage(db: Session, order_id: int) -> ShippingOrder:
         raise BusinessRuleError(f"Cannot stage order in status {order.status}")
     for line in order.lines:
         if line.shipped_quantity < line.expected_quantity:
-            raise BusinessRuleError(
-                f"Line {line.id} has not been fully picked"
-            )
+            raise BusinessRuleError(f"Line {line.id} has not been fully picked")
     order.status = ShippingStatus.STAGED.value
     return order
 
@@ -110,20 +108,18 @@ def mark_shipped(db: Session, order_id: int) -> ShippingOrder:
     return order
 
 
-def _transition(
-    db: Session, order_id: int, target: str, *, from_: set[str]
-) -> ShippingOrder:
+def _transition(db: Session, order_id: int, target: str, *, from_: set[str]) -> ShippingOrder:
     order = get_order(db, order_id)
     if order.status not in from_:
-        raise BusinessRuleError(
-            f"Cannot move order from {order.status} to {target}"
-        )
+        raise BusinessRuleError(f"Cannot move order from {order.status} to {target}")
     order.status = target
     return order
 
 
 def mark_at_dock(db: Session, order_id: int) -> ShippingOrder:
-    return _transition(db, order_id, ShippingStatus.AT_DOCK.value, from_={ShippingStatus.STAGED.value})
+    return _transition(
+        db, order_id, ShippingStatus.AT_DOCK.value, from_={ShippingStatus.STAGED.value}
+    )
 
 
 def generate_bol_number(db: Session, order_id: int) -> ShippingOrder:

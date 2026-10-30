@@ -71,17 +71,13 @@ def test_create_zone_under_facility(db_session):
 
 def test_create_zone_not_found_facility(db_session):
     with pytest.raises(NotFoundError):
-        svc.create_zone(
-            db_session, WarehouseZoneCreate(facility_id=9999, name="Ghost")
-        )
+        svc.create_zone(db_session, WarehouseZoneCreate(facility_id=9999, name="Ghost"))
 
 
 def test_create_staging_location_under_zone(db_session):
     f = svc.create_facility(db_session, FacilityCreate(code="STGF"))
     db_session.commit()
-    z = svc.create_zone(
-        db_session, WarehouseZoneCreate(facility_id=f.id, name="Dry")
-    )
+    z = svc.create_zone(db_session, WarehouseZoneCreate(facility_id=f.id, name="Dry"))
     db_session.commit()
     s = svc.create_staging_location(
         db_session, StagingLocationCreate(zone_id=z.id, location_code="A-01-01")

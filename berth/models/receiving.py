@@ -26,17 +26,13 @@ class ReceivingOrder(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     order_number: Mapped[str] = mapped_column(String(60), unique=True, index=True)
-    appointment_id: Mapped[int | None] = mapped_column(
-        ForeignKey("appointments.id"), nullable=True
-    )
+    appointment_id: Mapped[int | None] = mapped_column(ForeignKey("appointments.id"), nullable=True)
     carrier_id: Mapped[int | None] = mapped_column(ForeignKey("carriers.id"), nullable=True)
     status: Mapped[str] = mapped_column(String(20), default=ReceivingStatus.DRAFT.value)
     expected_pallets: Mapped[int] = mapped_column(default=0)
     received_pallets: Mapped[int] = mapped_column(default=0)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(
-        UTCDateTime, default=utcnow, onupdate=utcnow
-    )
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 
     lines: Mapped[list[ReceivingOrderLine]] = relationship(
         back_populates="order", cascade="all, delete-orphan"

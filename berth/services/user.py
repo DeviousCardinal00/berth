@@ -14,11 +14,20 @@ from berth.timeutil import utcnow
 
 DEFAULT_PERMISSIONS = {
     "admin": [
-        "carriers:write", "docks:write", "appointments:write", "gate:write",
-        "invoices:write", "rates:write", "users:write", "reports:read",
+        "carriers:write",
+        "docks:write",
+        "appointments:write",
+        "gate:write",
+        "invoices:write",
+        "rates:write",
+        "users:write",
+        "reports:read",
     ],
     "dispatcher": [
-        "carriers:read", "appointments:write", "gate:write", "yards:read",
+        "carriers:read",
+        "appointments:write",
+        "gate:write",
+        "yards:read",
     ],
     "finance": ["invoices:write", "rates:read", "reports:read"],
     "warehouse": ["receiving:write", "shipping:write", "inventory:write"],
@@ -82,8 +91,14 @@ def verify_password(password: str, stored_hash: str) -> bool:
 
 
 def create_user(
-    db: Session, *, username: str, password: str = "", email: str = "",
-    display_name: str = "", role_id: int | None = None, active: bool = True,
+    db: Session,
+    *,
+    username: str,
+    password: str = "",
+    email: str = "",
+    display_name: str = "",
+    role_id: int | None = None,
+    active: bool = True,
 ) -> User:
     if get_user_by_username(db, username) is not None:
         raise ConflictError(f"Username {username} already exists")

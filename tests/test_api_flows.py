@@ -12,9 +12,7 @@ def test_shipping_flow_http(client):
     )
     client.post(f"/shipping/{order['id']}/start")
     line = client.get(f"/shipping/{order['id']}").json()["lines"][0]
-    client.post(
-        f"/shipping/{order['id']}/lines/{line['id']}/ship", json={"quantity": 3}
-    )
+    client.post(f"/shipping/{order['id']}/lines/{line['id']}/ship", json={"quantity": 3})
     client.post(f"/shipping/{order['id']}/stage")
     client.post(f"/shipping/{order['id']}/at-dock")
     bol = client.post(f"/shipping/{order['id']}/bol").json()

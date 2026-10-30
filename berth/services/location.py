@@ -17,9 +17,7 @@ from berth.schemas.location import (
 )
 
 
-def list_facilities(
-    db: Session, *, active: bool | None = None
-) -> list[Facility]:
+def list_facilities(db: Session, *, active: bool | None = None) -> list[Facility]:
     stmt = select(Facility).order_by(Facility.code)
     if active is not None:
         stmt = stmt.where(Facility.active == active)
@@ -37,9 +35,7 @@ def get_facility_by_code(db: Session, code: str) -> Facility | None:
     return db.scalar(select(Facility).where(Facility.code == code.upper()))
 
 
-def create_facility(
-    db: Session, data: FacilityCreate, *, user_id: int | None = None
-) -> Facility:
+def create_facility(db: Session, data: FacilityCreate, *, user_id: int | None = None) -> Facility:
     if get_facility_by_code(db, data.code) is not None:
         raise ConflictError(f"Facility code {data.code} already exists")
     facility = Facility(
@@ -243,14 +239,17 @@ def facility_counts(db: Session) -> dict[str, int]:
 def available_staging_capacity(db: Session, facility_id: int) -> int:
     """Return the number of free (unoccupied) staging locations in a facility."""
     get_facility(db, facility_id)
-    return db.scalar(
-        select(func.count(StagingLocation.id))
-        .join(WarehouseZone, StagingLocation.zone_id == WarehouseZone.id)
-        .where(
-            WarehouseZone.facility_id == facility_id,
-            StagingLocation.occupied.is_(False),
+    return (
+        db.scalar(
+            select(func.count(StagingLocation.id))
+            .join(WarehouseZone, StagingLocation.zone_id == WarehouseZone.id)
+            .where(
+                WarehouseZone.facility_id == facility_id,
+                StagingLocation.occupied.is_(False),
+            )
         )
-    ) or 0
+        or 0
+    )
 
 
 def _audit(
@@ -261,8 +260,6 @@ def _audit(
     user_id: int | None,
     changes: dict,
 ) -> None:
-    log = AuditLog(
-        entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id
-    )
+    log = AuditLog(entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id)
     log.set_changes(changes)
     db.add(log)

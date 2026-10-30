@@ -30,16 +30,24 @@ def get_rate_by_code(db: Session, code: str) -> Rate | None:
 
 
 def create_rate(
-    db: Session, *, code: str, name: str = "", rate_type: str = "per_hour",
-    amount_minor: int = 0, currency: str = "USD",
+    db: Session,
+    *,
+    code: str,
+    name: str = "",
+    rate_type: str = "per_hour",
+    amount_minor: int = 0,
+    currency: str = "USD",
 ) -> Rate:
     if amount_minor < 0:
         raise ValidationError("amount_minor must be non-negative")
     if get_rate_by_code(db, code) is not None:
         raise ConflictError(f"Rate {code} already exists")
     rate = Rate(
-        code=code, name=name, rate_type=rate_type,
-        amount_minor=amount_minor, currency=currency.upper(),
+        code=code,
+        name=name,
+        rate_type=rate_type,
+        amount_minor=amount_minor,
+        currency=currency.upper(),
     )
     db.add(rate)
     db.flush()
@@ -71,8 +79,13 @@ def set_surcharge_active(db: Session, surcharge_id: int, active: bool) -> Surcha
 
 
 def create_surcharge(
-    db: Session, *, code: str, name: str = "", kind: str = "flat",
-    value_minor: int = 0, applies_to: str = "invoice",
+    db: Session,
+    *,
+    code: str,
+    name: str = "",
+    kind: str = "flat",
+    value_minor: int = 0,
+    applies_to: str = "invoice",
 ) -> Surcharge:
     if kind not in {"flat", "percentage"}:
         raise ValidationError("kind must be flat or percentage")
@@ -81,7 +94,10 @@ def create_surcharge(
     if get_surcharge_by_code(db, code) is not None:
         raise ConflictError(f"Surcharge {code} already exists")
     surcharge = Surcharge(
-        code=code, name=name, kind=kind, value_minor=value_minor,
+        code=code,
+        name=name,
+        kind=kind,
+        value_minor=value_minor,
         applies_to=applies_to,
     )
     db.add(surcharge)
@@ -109,9 +125,7 @@ def calculate_for_minutes(rate: Rate, minutes: int) -> int:
     raise ValidationError(f"Unknown rate type {rate.rate_type}")
 
 
-def calculate_tiered(
-    base_minor: int, tiers: list[tuple[int, int]]
-) -> int:
+def calculate_tiered(base_minor: int, tiers: list[tuple[int, int]]) -> int:
     """Bill a progressive tiered rate.
 
     ``tiers`` is a list of (upto_minutes, rate_per_minute_minor), where the last
