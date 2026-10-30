@@ -10,7 +10,6 @@ from tests.conftest import make_carrier
 
 
 def _make_appointment(db_session, carrier, status="completed"):
-
     from berth.schemas.appointment import AppointmentCreate
     from berth.services import appointment as apt_svc
 
