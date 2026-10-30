@@ -60,23 +60,21 @@ def add_line(
         raise NotFoundError(f"SKU {sku_id} not found")
     if expected_quantity < 0:
         raise ValidationError("expected_quantity must be non-negative")
-    line = ReceivingOrderLine(order_id=order.id, sku_id=sku_id, expected_quantity=expected_quantity)
+    line = ReceivingOrderLine(
+        order_id=order.id, sku_id=sku_id, expected_quantity=expected_quantity
+    )
     db.add(line)
     db.flush()
     return line
 
 
 def start_transit(db: Session, order_id: int) -> ReceivingOrder:
-    order = _transition(
-        db, order_id, ReceivingStatus.IN_TRANSIT.value, from_={ReceivingStatus.DRAFT.value}
-    )
+    order = _transition(db, order_id, ReceivingStatus.IN_TRANSIT.value, from_={ReceivingStatus.DRAFT.value})
     return order
 
 
 def mark_at_dock(db: Session, order_id: int) -> ReceivingOrder:
-    return _transition(
-        db, order_id, ReceivingStatus.AT_DOCK.value, from_={ReceivingStatus.IN_TRANSIT.value}
-    )
+    return _transition(db, order_id, ReceivingStatus.AT_DOCK.value, from_={ReceivingStatus.IN_TRANSIT.value})
 
 
 def receive_line(db: Session, order_id: int, line_id: int, quantity: int) -> ReceivingOrderLine:
@@ -190,9 +188,13 @@ def total_expected_units(db: Session, order_id: int) -> int:
     return sum(ln.expected_quantity for ln in order.lines)
 
 
-def _transition(db: Session, order_id: int, target: str, *, from_: set[str]) -> ReceivingOrder:
+def _transition(
+    db: Session, order_id: int, target: str, *, from_: set[str]
+) -> ReceivingOrder:
     order = get_order(db, order_id)
     if order.status not in from_:
-        raise BusinessRuleError(f"Cannot move order from {order.status} to {target}")
+        raise BusinessRuleError(
+            f"Cannot move order from {order.status} to {target}"
+        )
     order.status = target
     return order

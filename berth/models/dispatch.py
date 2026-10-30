@@ -28,7 +28,9 @@ class DispatchPlan(Base):
     total_distance_km: Mapped[int] = mapped_column(default=0)
     notes: Mapped[str] = mapped_column(String(500), default="")
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow, onupdate=utcnow
+    )
 
     stops: Mapped[list[LoadStop]] = relationship(
         back_populates="plan", cascade="all, delete-orphan"
@@ -42,7 +44,9 @@ class LoadStop(Base):
     plan_id: Mapped[int] = mapped_column(ForeignKey("dispatch_plans.id"), nullable=False)
     stop_sequence: Mapped[int] = mapped_column(default=0)
     location: Mapped[str] = mapped_column(String(120), default="")
-    appointment_id: Mapped[int | None] = mapped_column(ForeignKey("appointments.id"), nullable=True)
+    appointment_id: Mapped[int | None] = mapped_column(
+        ForeignKey("appointments.id"), nullable=True
+    )
     action: Mapped[str] = mapped_column(String(20), default="")
     scheduled_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     completed: Mapped[bool] = mapped_column(Boolean, default=False)

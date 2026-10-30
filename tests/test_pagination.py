@@ -21,9 +21,7 @@ def test_list_paginated(db_session):
         start, end = _window(i)
         appt_svc.create_appointment(
             db_session,
-            AppointmentCreate(
-                carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start, scheduled_end=end
-            ),
+            AppointmentCreate(carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start, scheduled_end=end),
         )
     db_session.commit()
     items, total = appt_svc.list_paginated(db_session, page=1, per_page=2)
@@ -38,9 +36,7 @@ def test_list_paginated_page2(db_session):
         start, end = _window(i)
         appt_svc.create_appointment(
             db_session,
-            AppointmentCreate(
-                carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start, scheduled_end=end
-            ),
+            AppointmentCreate(carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start, scheduled_end=end),
         )
     db_session.commit()
     items, total = appt_svc.list_paginated(db_session, page=2, per_page=2)

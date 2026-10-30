@@ -21,7 +21,9 @@ router = APIRouter(prefix="/locations", tags=["locations"])
 
 
 @router.get("/facilities", response_model=list[FacilityRead])
-def list_facilities(active: bool | None = None, db: Session = Depends(get_db)):
+def list_facilities(
+    active: bool | None = None, db: Session = Depends(get_db)
+):
     return svc.list_facilities(db, active=active)
 
 
@@ -40,7 +42,9 @@ def facility_capacity(facility_id: int, db: Session = Depends(get_db)):
     return {"available_staging_capacity": svc.available_staging_capacity(db, facility_id)}
 
 
-@router.post("/facilities", response_model=FacilityRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/facilities", response_model=FacilityRead, status_code=status.HTTP_201_CREATED
+)
 def create_facility(data: FacilityCreate, db: Session = Depends(get_db)):
     facility = svc.create_facility(db, data)
     db.commit()
@@ -48,7 +52,9 @@ def create_facility(data: FacilityCreate, db: Session = Depends(get_db)):
 
 
 @router.patch("/facilities/{facility_id}", response_model=FacilityRead)
-def update_facility(facility_id: int, data: FacilityUpdate, db: Session = Depends(get_db)):
+def update_facility(
+    facility_id: int, data: FacilityUpdate, db: Session = Depends(get_db)
+):
     facility = svc.update_facility(db, facility_id, data)
     db.commit()
     return facility
@@ -66,11 +72,15 @@ def set_facility_active(
 
 
 @router.get("/zones", response_model=list[WarehouseZoneRead])
-def list_zones(facility_id: int = Query(...), db: Session = Depends(get_db)):
+def list_zones(
+    facility_id: int = Query(...), db: Session = Depends(get_db)
+):
     return svc.list_zones(db, facility_id)
 
 
-@router.post("/zones", response_model=WarehouseZoneRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/zones", response_model=WarehouseZoneRead, status_code=status.HTTP_201_CREATED
+)
 def create_zone(data: WarehouseZoneCreate, db: Session = Depends(get_db)):
     zone = svc.create_zone(db, data)
     db.commit()
@@ -83,7 +93,9 @@ def get_zone(zone_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/staging", response_model=list[StagingLocationRead])
-def list_staging(zone_id: int = Query(...), db: Session = Depends(get_db)):
+def list_staging(
+    zone_id: int = Query(...), db: Session = Depends(get_db)
+):
     return svc.list_staging_locations(db, zone_id)
 
 
@@ -98,7 +110,9 @@ def create_staging(data: StagingLocationCreate, db: Session = Depends(get_db)):
     return location
 
 
-@router.post("/staging/{location_id}/occupied", response_model=StagingLocationRead)
+@router.post(
+    "/staging/{location_id}/occupied", response_model=StagingLocationRead
+)
 def set_staging_occupied(
     location_id: int,
     occupied: bool = Query(...),

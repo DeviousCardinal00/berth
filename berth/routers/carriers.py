@@ -60,9 +60,7 @@ def delete_carrier(carrier_id: int, db: Session = Depends(get_db)):
     return None
 
 
-@router.post(
-    "/{carrier_id}/contacts", response_model=CarrierContactRead, status_code=status.HTTP_201_CREATED
-)
+@router.post("/{carrier_id}/contacts", response_model=CarrierContactRead, status_code=status.HTTP_201_CREATED)
 def add_contact(carrier_id: int, data: CarrierContactCreate, db: Session = Depends(get_db)):
     contact = svc.add_contact(
         db, carrier_id, name=data.name, email=data.email, phone=data.phone, role=data.role

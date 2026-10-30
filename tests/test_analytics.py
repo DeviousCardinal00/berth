@@ -86,13 +86,7 @@ def test_active_driver_count(db_session):
 def test_volume_by_weekday_keys(db_session):
     result = analytics.volume_by_weekday(db_session)
     assert set(result.keys()) == {
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-        "Sunday",
+        "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
     }
 
 

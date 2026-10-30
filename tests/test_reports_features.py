@@ -63,9 +63,7 @@ def test_apply_credit_to_invoice(db_session):
 
 def test_credit_note_balance(db_session):
     carrier = make_carrier(db_session, scac="BALC")
-    invoice_svc.create_credit_note(
-        db_session, invoice_id=None, carrier_id=carrier.id, amount_minor=250
-    )
+    invoice_svc.create_credit_note(db_session, invoice_id=None, carrier_id=carrier.id, amount_minor=250)
     db_session.commit()
     assert invoice_svc.credit_note_balance(db_session, carrier.id) == 250
 
@@ -88,12 +86,7 @@ def test_volume_report(db_session):
     start = datetime(2026, 3, 2, 8, 0, tzinfo=UTC)
     appt_svc.create_appointment(
         db_session,
-        AppointmentCreate(
-            carrier_id=carrier.id,
-            dock_id=dock.id,
-            scheduled_start=start,
-            scheduled_end=start + timedelta(hours=1),
-        ),
+        AppointmentCreate(carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start, scheduled_end=start + timedelta(hours=1)),
     )
     db_session.commit()
     volume = report_svc.carrier_volume_report(db_session)
@@ -106,12 +99,7 @@ def test_carrier_appointment_count(db_session):
     start = datetime(2026, 3, 2, 8, 0, tzinfo=UTC)
     appt_svc.create_appointment(
         db_session,
-        AppointmentCreate(
-            carrier_id=carrier.id,
-            dock_id=dock.id,
-            scheduled_start=start,
-            scheduled_end=start + timedelta(hours=1),
-        ),
+        AppointmentCreate(carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start, scheduled_end=start + timedelta(hours=1)),
     )
     db_session.commit()
     assert report_svc.carrier_appointment_count(db_session, carrier.id) == 1
@@ -130,11 +118,8 @@ def test_export_detention_csv(db_session):
 
 def test_notification_webhook(db_session):
     note = notification_svc.enqueue_webhook(
-        db_session,
-        url="https://example.com/hook",
-        payload='{"a":1}',
-        entity_type="appointment",
-        entity_id=42,
+        db_session, url="https://example.com/hook", payload='{"a":1}',
+        entity_type="appointment", entity_id=42,
     )
     db_session.commit()
     assert note.channel == "webhook"

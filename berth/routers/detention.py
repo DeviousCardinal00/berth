@@ -31,11 +31,7 @@ def get_record(record_id: int, db: Session = Depends(get_db)):
     return svc.get_record(db, record_id)
 
 
-@router.post(
-    "/appointments/{appointment_id}",
-    response_model=DetentionRecordRead,
-    status_code=status.HTTP_201_CREATED,
-)
+@router.post("/appointments/{appointment_id}", response_model=DetentionRecordRead, status_code=status.HTTP_201_CREATED)
 def compute_detention(appointment_id: int, data: DetentionCompute, db: Session = Depends(get_db)):
     record = svc.compute_detention(
         db,
@@ -62,9 +58,7 @@ def compute_demurrage(data: DemurrageCompute, db: Session = Depends(get_db)):
     return record
 
 
-@router.post(
-    "/demurrage/daily", response_model=DetentionRecordRead, status_code=status.HTTP_201_CREATED
-)
+@router.post("/demurrage/daily", response_model=DetentionRecordRead, status_code=status.HTTP_201_CREATED)
 def compute_demurrage_daily(data: DemurrageCompute, db: Session = Depends(get_db)):
     record = svc.compute_demurrage_daily(
         db,
@@ -80,10 +74,7 @@ def compute_demurrage_daily(data: DemurrageCompute, db: Session = Depends(get_db
 
 @router.get("/outstanding/{carrier_id}")
 def outstanding(carrier_id: int, db: Session = Depends(get_db)):
-    return {
-        "carrier_id": carrier_id,
-        "total_minor": svc.outstanding_total_minor(db, carrier_id=carrier_id),
-    }
+    return {"carrier_id": carrier_id, "total_minor": svc.outstanding_total_minor(db, carrier_id=carrier_id)}
 
 
 @router.post("/{record_id}/mark-invoiced", response_model=DetentionRecordRead)

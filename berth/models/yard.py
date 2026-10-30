@@ -22,7 +22,9 @@ class Yard(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
-    bays: Mapped[list[YardBay]] = relationship(back_populates="yard", cascade="all, delete-orphan")
+    bays: Mapped[list[YardBay]] = relationship(
+        back_populates="yard", cascade="all, delete-orphan"
+    )
 
 
 class YardBay(Base):

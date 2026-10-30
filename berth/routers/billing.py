@@ -73,7 +73,9 @@ def get_charge(charge_id: int, db: Session = Depends(get_db)):
     return svc.get_charge(db, charge_id)
 
 
-@router.post("/charges", response_model=AccessorialChargeRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/charges", response_model=AccessorialChargeRead, status_code=status.HTTP_201_CREATED
+)
 def create_charge(data: AccessorialChargeCreate, db: Session = Depends(get_db)):
     charge = svc.create_charge(db, data)
     db.commit()

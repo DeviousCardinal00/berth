@@ -31,7 +31,9 @@ class Facility(Base):
     postal: Mapped[str] = mapped_column(String(20), default="")
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow, onupdate=utcnow
+    )
 
     zones: Mapped[list[WarehouseZone]] = relationship(
         back_populates="facility", cascade="all, delete-orphan"
@@ -44,13 +46,17 @@ class WarehouseZone(Base):
     __tablename__ = "warehouse_zones"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    facility_id: Mapped[int] = mapped_column(ForeignKey("facilities.id"), nullable=False)
+    facility_id: Mapped[int] = mapped_column(
+        ForeignKey("facilities.id"), nullable=False
+    )
     name: Mapped[str] = mapped_column(String(120), default="")
     zone_type: Mapped[str] = mapped_column(String(30), default="")
     capacity_bays: Mapped[int] = mapped_column(default=0)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow, onupdate=utcnow
+    )
 
     facility: Mapped[Facility] = relationship(back_populates="zones")
     staging_locations: Mapped[list[StagingLocation]] = relationship(
@@ -64,7 +70,9 @@ class StagingLocation(Base):
     __tablename__ = "staging_locations"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    zone_id: Mapped[int] = mapped_column(ForeignKey("warehouse_zones.id"), nullable=False)
+    zone_id: Mapped[int] = mapped_column(
+        ForeignKey("warehouse_zones.id"), nullable=False
+    )
     location_code: Mapped[str] = mapped_column(String(30), unique=True, index=True)
     aisle: Mapped[str] = mapped_column(String(20), default="")
     rack: Mapped[str] = mapped_column(String(20), default="")
@@ -72,6 +80,8 @@ class StagingLocation(Base):
     occupied: Mapped[bool] = mapped_column(Boolean, default=False)
     notes: Mapped[str] = mapped_column(String(300), default="")
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow, onupdate=utcnow
+    )
 
     zone: Mapped[WarehouseZone] = relationship(back_populates="staging_locations")

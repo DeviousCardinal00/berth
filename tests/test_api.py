@@ -21,7 +21,9 @@ def test_carrier_crud_http(client):
     listed = client.get("/carriers").json()
     assert len(listed) == 1
 
-    patched = client.patch(f"/carriers/{carrier['id']}", json={"name": "Road Freight Inc."}).json()
+    patched = client.patch(
+        f"/carriers/{carrier['id']}", json={"name": "Road Freight Inc."}
+    ).json()
     assert patched["name"] == "Road Freight Inc."
 
     deleted = client.delete(f"/carriers/{carrier['id']}")

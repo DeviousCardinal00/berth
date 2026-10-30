@@ -32,7 +32,9 @@ class EdiDocument(Base):
     processed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     error_message: Mapped[str] = mapped_column(String(500), default="")
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow, onupdate=utcnow
+    )
 
     transactions: Mapped[list[EdiTransaction]] = relationship(
         back_populates="document", cascade="all, delete-orphan"
@@ -45,7 +47,9 @@ class EdiTransaction(Base):
     __tablename__ = "edi_transactions"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    document_id: Mapped[int] = mapped_column(ForeignKey("edi_documents.id"), nullable=False)
+    document_id: Mapped[int] = mapped_column(
+        ForeignKey("edi_documents.id"), nullable=False
+    )
     transaction_set: Mapped[str] = mapped_column(String(40), default="")
     sequence: Mapped[int] = mapped_column(default=0)
     payload: Mapped[str] = mapped_column(String(20000), default="")

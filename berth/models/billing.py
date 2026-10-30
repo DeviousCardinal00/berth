@@ -25,7 +25,9 @@ class BillingRule(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(150))
     rule_type: Mapped[str] = mapped_column(String(30), default="")
-    carrier_id: Mapped[int | None] = mapped_column(ForeignKey("carriers.id"), nullable=True)
+    carrier_id: Mapped[int | None] = mapped_column(
+        ForeignKey("carriers.id"), nullable=True
+    )
     sku_id: Mapped[int | None] = mapped_column(ForeignKey("skus.id"), nullable=True)
     dock_id: Mapped[int | None] = mapped_column(ForeignKey("docks.id"), nullable=True)
     applies_to: Mapped[str] = mapped_column(String(30), default="all")
@@ -36,7 +38,9 @@ class BillingRule(Base):
     effective_to: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow, onupdate=utcnow
+    )
 
 
 class AccessorialCharge(Base):
@@ -45,8 +49,12 @@ class AccessorialCharge(Base):
     __tablename__ = "accessorial_charges"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    appointment_id: Mapped[int | None] = mapped_column(ForeignKey("appointments.id"), nullable=True)
-    carrier_id: Mapped[int | None] = mapped_column(ForeignKey("carriers.id"), nullable=True)
+    appointment_id: Mapped[int | None] = mapped_column(
+        ForeignKey("appointments.id"), nullable=True
+    )
+    carrier_id: Mapped[int | None] = mapped_column(
+        ForeignKey("carriers.id"), nullable=True
+    )
     code: Mapped[str] = mapped_column(String(30))
     description: Mapped[str] = mapped_column(String(300), default="")
     quantity: Mapped[int] = mapped_column(default=1)
@@ -54,4 +62,6 @@ class AccessorialCharge(Base):
     amount_minor: Mapped[int] = mapped_column(default=0)
     invoiced: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow, onupdate=utcnow
+    )

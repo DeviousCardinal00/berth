@@ -59,11 +59,8 @@ def list_opening_hours(db: Session = Depends(get_db)):
 @router.post("/opening-hours", response_model=OpeningHoursRead)
 def set_opening_hours(data: OpeningHoursCreate, db: Session = Depends(get_db)):
     hours = holiday_svc.set_opening_hours(
-        db,
-        day_of_week=data.day_of_week,
-        open_time=data.open_time,
-        close_time=data.close_time,
-        closed=data.closed,
+        db, day_of_week=data.day_of_week, open_time=data.open_time,
+        close_time=data.close_time, closed=data.closed,
     )
     db.commit()
     return hours
@@ -76,7 +73,9 @@ def list_timezones(db: Session = Depends(get_db)):
 
 @router.post("/timezones", response_model=TimeZoneRead, status_code=status.HTTP_201_CREATED)
 def create_timezone(data: TimeZoneCreate, db: Session = Depends(get_db)):
-    config = tz_svc.create_config(db, code=data.code, iana_name=data.iana_name, active=data.active)
+    config = tz_svc.create_config(
+        db, code=data.code, iana_name=data.iana_name, active=data.active
+    )
     db.commit()
     return config
 

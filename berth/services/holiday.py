@@ -22,7 +22,9 @@ def list_holidays(db: Session, *, year: int | None = None) -> list[Holiday]:
 
 
 def add_holiday(db: Session, *, name: str, holiday_date: date, recurring: bool = False) -> Holiday:
-    existing = db.scalar(select(Holiday).where(Holiday.holiday_date == holiday_date))
+    existing = db.scalar(
+        select(Holiday).where(Holiday.holiday_date == holiday_date)
+    )
     if existing is not None:
         raise ConflictError(f"Holiday for {holiday_date} already exists")
     holiday = Holiday(name=name, holiday_date=holiday_date, recurring=recurring)
@@ -39,20 +41,20 @@ def remove_holiday(db: Session, holiday_id: int) -> None:
 
 
 def is_holiday(db: Session, day: date) -> bool:
-    return db.scalar(select(Holiday).where(Holiday.holiday_date == day)) is not None
+    return db.scalar(
+        select(Holiday).where(Holiday.holiday_date == day)
+    ) is not None
 
 
 def set_opening_hours(
-    db: Session,
-    *,
-    day_of_week: int,
-    open_time: dtime | None = None,
-    close_time: dtime | None = None,
-    closed: bool = False,
+    db: Session, *, day_of_week: int, open_time: dtime | None = None,
+    close_time: dtime | None = None, closed: bool = False,
 ) -> OpeningHours:
     if not 0 <= day_of_week <= 6:
         raise NotFoundError(f"Invalid day_of_week {day_of_week} (0=Mon..6=Sun)")
-    existing = db.scalar(select(OpeningHours).where(OpeningHours.day_of_week == day_of_week))
+    existing = db.scalar(
+        select(OpeningHours).where(OpeningHours.day_of_week == day_of_week)
+    )
     if existing is not None:
         existing.open_time = open_time
         existing.close_time = close_time
@@ -75,22 +77,16 @@ def is_open(db: Session, dt: datetime) -> bool:
     day_of_week = dt.weekday()
     if is_holiday(db, dt.date()):
         return False
-    hours = db.scalar(select(OpeningHours).where(OpeningHours.day_of_week == day_of_week))
+    hours = db.scalar(
+        select(OpeningHours).where(OpeningHours.day_of_week == day_of_week)
+    )
     if hours is None or hours.closed:
         return False
     if hours.open_time is None or hours.close_time is None:
         return True
     current = dt.time()
-    open_t = (
-        hours.open_time
-        if isinstance(hours.open_time, dtime)
-        else dtime.fromisoformat(str(hours.open_time))
-    )
-    close_t = (
-        hours.close_time
-        if isinstance(hours.close_time, dtime)
-        else dtime.fromisoformat(str(hours.close_time))
-    )
+    open_t = hours.open_time if isinstance(hours.open_time, dtime) else dtime.fromisoformat(str(hours.open_time))
+    close_t = hours.close_time if isinstance(hours.close_time, dtime) else dtime.fromisoformat(str(hours.close_time))
     if open_t <= close_t:
         return open_t <= current < close_t
     return current >= open_t or current < close_t
@@ -119,7 +115,7 @@ def is_holiday_with_recurring(db: Session, day: date) -> bool:
 def holidays_in_year(db: Session, year: int) -> list[Holiday]:
     """Return all specific + recurring holidays that fall in a given year."""
     specific = list_holidays(db, year=year)
-    recurring = [h for h in db.scalars(select(Holiday).where(Holiday.recurring.is_(True)))]
-    return sorted(
-        set(specific) | set(recurring), key=lambda h: (h.holiday_date.month, h.holiday_date.day)
-    )
+    recurring = [
+        h for h in db.scalars(select(Holiday).where(Holiday.recurring.is_(True)))
+    ]
+    return sorted(set(specific) | set(recurring), key=lambda h: (h.holiday_date.month, h.holiday_date.day))

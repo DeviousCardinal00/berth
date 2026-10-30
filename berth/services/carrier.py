@@ -57,16 +57,8 @@ def update_carrier(
 ) -> Carrier:
     carrier = get_carrier(db, carrier_id)
     changes: dict = {}
-    for field in (
-        "name",
-        "contact_email",
-        "contact_phone",
-        "address_line1",
-        "address_city",
-        "address_state",
-        "address_postal",
-        "active",
-    ):
+    for field in ("name", "contact_email", "contact_phone", "address_line1", "address_city",
+                  "address_state", "address_postal", "active"):
         value = getattr(data, field)
         if value is not None:
             old = getattr(carrier, field)
@@ -78,9 +70,7 @@ def update_carrier(
     return carrier
 
 
-def set_carrier_active(
-    db: Session, carrier_id: int, active: bool, *, user_id: int | None = None
-) -> Carrier:
+def set_carrier_active(db: Session, carrier_id: int, active: bool, *, user_id: int | None = None) -> Carrier:
     carrier = get_carrier(db, carrier_id)
     carrier.active = active
     _audit(db, "set_active", Carrier.__tablename__, carrier.id, user_id, {"active": active})
@@ -94,13 +84,7 @@ def delete_carrier(db: Session, carrier_id: int, *, user_id: int | None = None) 
 
 
 def add_contact(
-    db: Session,
-    carrier_id: int,
-    *,
-    name: str,
-    email: str,
-    phone: str,
-    role: str,
+    db: Session, carrier_id: int, *, name: str, email: str, phone: str, role: str,
     user_id: int | None = None,
 ) -> CarrierContact:
     carrier = get_carrier(db, carrier_id)
@@ -111,23 +95,19 @@ def add_contact(
     return contact
 
 
-def remove_contact(
-    db: Session, carrier_id: int, contact_id: int, *, user_id: int | None = None
-) -> None:
+def remove_contact(db: Session, carrier_id: int, contact_id: int, *, user_id: int | None = None) -> None:
     get_carrier(db, carrier_id)
     contact = db.get(CarrierContact, contact_id)
     if contact is None or contact.carrier_id != carrier_id:
         raise NotFoundError(f"Contact {contact_id} not found on carrier {carrier_id}")
     db.delete(contact)
-    _audit(
-        db, "remove_contact", Carrier.__tablename__, carrier_id, user_id, {"contact_id": contact_id}
+    _audit(db, "remove_contact", Carrier.__tablename__, carrier_id, user_id, {"contact_id": contact_id})
+
+
+def _audit(db: Session, action: str, entity_type: str, entity_id: int, user_id: int | None, changes: dict) -> None:
+    log = AuditLog(
+        entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id
     )
-
-
-def _audit(
-    db: Session, action: str, entity_type: str, entity_id: int, user_id: int | None, changes: dict
-) -> None:
-    log = AuditLog(entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id)
     log.set_changes(changes)
     db.add(log)
 
@@ -135,11 +115,9 @@ def _audit(
 def search_carriers(db: Session, query: str) -> list[Carrier]:
     """Search carriers by name or SCAC prefix (case-insensitive)."""
     like = f"%{query.lower()}%"
-    stmt = (
-        select(Carrier)
-        .where(Carrier.name.ilike(like) | Carrier.scac.ilike(like))
-        .order_by(Carrier.name)
-    )
+    stmt = select(Carrier).where(
+        Carrier.name.ilike(like) | Carrier.scac.ilike(like)
+    ).order_by(Carrier.name)
     return list(db.scalars(stmt))
 
 
@@ -171,4 +149,6 @@ def carrier_summary(db: Session, carrier_id: int) -> dict:
 def count_active_carriers(db: Session) -> int:
     from sqlalchemy import func
 
-    return db.execute(select(func.count()).where(Carrier.active.is_(True))).scalar_one()
+    return db.execute(
+        select(func.count()).where(Carrier.active.is_(True))
+    ).scalar_one()

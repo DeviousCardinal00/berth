@@ -24,7 +24,9 @@ from berth.timeutil import ensure_aware, utcnow
 
 
 def appointments_by_status(db: Session) -> dict[str, int]:
-    rows = db.execute(select(Appointment.status, func.count()).group_by(Appointment.status)).all()
+    rows = db.execute(
+        select(Appointment.status, func.count()).group_by(Appointment.status)
+    ).all()
     return {status: count for status, count in rows}
 
 
@@ -53,9 +55,8 @@ def invoice_totals(db: Session, *, status: str | None = None) -> int:
 
 def detention_total_by_kind(db: Session) -> dict[str, int]:
     rows = db.execute(
-        select(DetentionRecord.kind, func.sum(DetentionRecord.amount_minor)).group_by(
-            DetentionRecord.kind
-        )
+        select(DetentionRecord.kind, func.sum(DetentionRecord.amount_minor))
+        .group_by(DetentionRecord.kind)
     ).all()
     return {kind: int(total or 0) for kind, total in rows}
 
@@ -91,7 +92,9 @@ def receiving_summary(db: Session) -> dict[str, int]:
 
 def shipping_summary(db: Session) -> dict[str, int]:
     total = db.execute(select(func.count()).select_from(ShippingOrder)).scalar_one()
-    shipped = db.execute(select(func.count()).where(ShippingOrder.status == "shipped")).scalar_one()
+    shipped = db.execute(
+        select(func.count()).where(ShippingOrder.status == "shipped")
+    ).scalar_one()
     return {"total": total, "shipped": shipped}
 
 
@@ -100,30 +103,15 @@ def export_appointments_csv(db: Session) -> str:
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(
-        [
-            "id",
-            "carrier_id",
-            "operation",
-            "dock_id",
-            "status",
-            "scheduled_start",
-            "scheduled_end",
-            "trailer_number",
-        ]
+        ["id", "carrier_id", "operation", "dock_id", "status",
+         "scheduled_start", "scheduled_end", "trailer_number"]
     )
     appointments = db.scalars(select(Appointment).order_by(Appointment.scheduled_start)).all()
     for a in appointments:
         writer.writerow(
-            [
-                a.id,
-                a.carrier_id,
-                a.operation,
-                a.dock_id,
-                a.status,
-                a.scheduled_start.isoformat(),
-                a.scheduled_end.isoformat(),
-                a.trailer_number,
-            ]
+            [a.id, a.carrier_id, a.operation, a.dock_id, a.status,
+             a.scheduled_start.isoformat(), a.scheduled_end.isoformat(),
+             a.trailer_number]
         )
     return output.getvalue()
 
@@ -133,19 +121,14 @@ def export_invoices_csv(db: Session) -> str:
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(
-        ["invoice_number", "carrier_id", "status", "subtotal_minor", "tax_minor", "total_minor"]
+        ["invoice_number", "carrier_id", "status", "subtotal_minor",
+         "tax_minor", "total_minor"]
     )
     invoices = db.scalars(select(Invoice).order_by(Invoice.created_at)).all()
     for inv in invoices:
         writer.writerow(
-            [
-                inv.invoice_number,
-                inv.carrier_id,
-                inv.status,
-                inv.subtotal_minor,
-                inv.tax_minor,
-                inv.total_minor,
-            ]
+            [inv.invoice_number, inv.carrier_id, inv.status,
+             inv.subtotal_minor, inv.tax_minor, inv.total_minor]
         )
     return output.getvalue()
 
@@ -229,27 +212,13 @@ def export_detention_csv(db: Session) -> str:
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(
-        [
-            "id",
-            "appointment_id",
-            "carrier_id",
-            "kind",
-            "billable_minutes",
-            "amount_minor",
-            "invoiced",
-        ]
+        ["id", "appointment_id", "carrier_id", "kind", "billable_minutes",
+         "amount_minor", "invoiced"]
     )
     for r in db.scalars(select(DetentionRecord).order_by(DetentionRecord.created_at)):
         writer.writerow(
-            [
-                r.id,
-                r.appointment_id,
-                r.carrier_id,
-                r.kind,
-                r.billable_minutes,
-                r.amount_minor,
-                r.invoiced,
-            ]
+            [r.id, r.appointment_id, r.carrier_id, r.kind, r.billable_minutes,
+             r.amount_minor, r.invoiced]
         )
     return output.getvalue()
 
@@ -268,7 +237,9 @@ def export_skus_csv(db: Session) -> str:
 
 def carrier_appointment_count(db: Session, carrier_id: int) -> int:
     """Total appointments for a carrier."""
-    return db.execute(select(func.count()).where(Appointment.carrier_id == carrier_id)).scalar_one()
+    return db.execute(
+        select(func.count()).where(Appointment.carrier_id == carrier_id)
+    ).scalar_one()
 
 
 def carrier_volume_report(db: Session) -> dict[str, int]:

@@ -57,12 +57,7 @@ def test_hourly_timeline(db_session):
     start = datetime(2026, 3, 2, 8, 0, tzinfo=UTC)
     appt_svc.create_appointment(
         db_session,
-        AppointmentCreate(
-            carrier_id=carrier.id,
-            dock_id=dock.id,
-            scheduled_start=start,
-            scheduled_end=start + timedelta(hours=1),
-        ),
+        AppointmentCreate(carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start, scheduled_end=start + timedelta(hours=1)),
     )
     db_session.commit()
     timeline = report_svc.hourly_timeline(db_session, start)
@@ -78,12 +73,7 @@ def test_top_carriers_by_appointments(db_session):
     for i, carrier in enumerate((c1, c1, c2)):
         appt_svc.create_appointment(
             db_session,
-            AppointmentCreate(
-                carrier_id=carrier.id,
-                dock_id=dock.id,
-                scheduled_start=start + timedelta(hours=i),
-                scheduled_end=start + timedelta(hours=i + 1),
-            ),
+            AppointmentCreate(carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start + timedelta(hours=i), scheduled_end=start + timedelta(hours=i + 1)),
         )
     db_session.commit()
     top = report_svc.top_carriers_by_appointments(db_session, limit=1)

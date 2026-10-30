@@ -8,7 +8,9 @@ from berth.services import carrier as svc
 
 
 def test_create_carrier(db_session):
-    carrier = svc.create_carrier(db_session, CarrierCreate(name="Road Freight", scac="RFCC"))
+    carrier = svc.create_carrier(
+        db_session, CarrierCreate(name="Road Freight", scac="RFCC")
+    )
     db_session.commit()
     assert carrier.id is not None
     assert carrier.scac == "RFCC"

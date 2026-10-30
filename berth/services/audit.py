@@ -12,15 +12,12 @@ from berth.timeutil import ensure_aware
 
 
 def record(
-    db: Session,
-    *,
-    action: str,
-    entity_type: str,
-    entity_id: int,
-    user_id: int | None = None,
-    changes: dict | None = None,
+    db: Session, *, action: str, entity_type: str, entity_id: int,
+    user_id: int | None = None, changes: dict | None = None,
 ) -> AuditLog:
-    log = AuditLog(action=action, entity_type=entity_type, entity_id=entity_id, user_id=user_id)
+    log = AuditLog(
+        action=action, entity_type=entity_type, entity_id=entity_id, user_id=user_id
+    )
     if changes:
         log.set_changes(changes)
     db.add(log)
@@ -65,5 +62,7 @@ def actions_summary(db: Session) -> dict[str, int]:
     """Count audit entries by action type."""
     from sqlalchemy import func
 
-    rows = db.execute(select(AuditLog.action, func.count()).group_by(AuditLog.action)).all()
+    rows = db.execute(
+        select(AuditLog.action, func.count()).group_by(AuditLog.action)
+    ).all()
     return {action: count for action, count in rows}

@@ -62,9 +62,7 @@ def mark_failed(
     return document
 
 
-@router.post(
-    "/transactions", response_model=EdiTransactionRead, status_code=status.HTTP_201_CREATED
-)
+@router.post("/transactions", response_model=EdiTransactionRead, status_code=status.HTTP_201_CREATED)
 def add_transaction(data: EdiTransactionCreate, db: Session = Depends(get_db)):
     transaction = svc.add_transaction(db, data)
     db.commit()

@@ -65,7 +65,9 @@ def delete_dock(db: Session, dock_id: int) -> None:
     db.delete(dock)
 
 
-def add_assignment_rule(db: Session, data: DockAssignmentRuleCreate) -> DockAssignmentRule:
+def add_assignment_rule(
+    db: Session, data: DockAssignmentRuleCreate
+) -> DockAssignmentRule:
     get_dock(db, data.dock_id)
     rule = DockAssignmentRule(
         dock_id=data.dock_id,
@@ -127,7 +129,9 @@ def find_matching_rule(
 
 def is_dock_free(db: Session, dock_id: int, start, end) -> bool:
     """Return True if a dock has no non-terminal appointment in the window."""
-    appointment_statuses = ["requested", "scheduled", "assigned", "checked_in", "at_dock"]
+    appointment_statuses = [
+        "requested", "scheduled", "assigned", "checked_in", "at_dock"
+    ]
     s = ensure_aware(start)
     e = ensure_aware(end)
     stmt = select(Appointment).where(
@@ -149,7 +153,9 @@ def dock_type_counts(db: Session) -> dict[str, int]:
     """Count docks by dock_type."""
     from sqlalchemy import func
 
-    rows = db.execute(select(Dock.dock_type, func.count()).group_by(Dock.dock_type)).all()
+    rows = db.execute(
+        select(Dock.dock_type, func.count()).group_by(Dock.dock_type)
+    ).all()
     return {dock_type: count for dock_type, count in rows}
 
 

@@ -16,9 +16,7 @@ from tests.conftest import make_carrier, make_dock
 
 
 def test_audit_record_and_list(db_session):
-    audit_svc.record(
-        db_session, action="create", entity_type="carriers", entity_id=1, changes={"a": 1}
-    )
+    audit_svc.record(db_session, action="create", entity_type="carriers", entity_id=1, changes={"a": 1})
     db_session.commit()
     logs = audit_svc.list_logs(db_session, entity_type="carriers")
     assert len(logs) == 1
@@ -64,13 +62,7 @@ def test_appointments_by_status(db_session):
     carrier = make_carrier(db_session)
     start = datetime(2026, 3, 2, 8, 0, tzinfo=UTC)
     appt_svc.create_appointment(
-        db_session,
-        AppointmentCreate(
-            carrier_id=carrier.id,
-            dock_id=dock.id,
-            scheduled_start=start,
-            scheduled_end=start.replace(hour=9),
-        ),
+        db_session, AppointmentCreate(carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start, scheduled_end=start.replace(hour=9))
     )
     db_session.commit()
     counts = report_svc.appointments_by_status(db_session)
@@ -87,13 +79,7 @@ def test_export_appointments_csv(db_session):
     carrier = make_carrier(db_session)
     start = datetime(2026, 3, 2, 8, 0, tzinfo=UTC)
     appt_svc.create_appointment(
-        db_session,
-        AppointmentCreate(
-            carrier_id=carrier.id,
-            dock_id=dock.id,
-            scheduled_start=start,
-            scheduled_end=start.replace(hour=9),
-        ),
+        db_session, AppointmentCreate(carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start, scheduled_end=start.replace(hour=9))
     )
     db_session.commit()
     csv_text = report_svc.export_appointments_csv(db_session)

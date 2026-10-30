@@ -25,7 +25,9 @@ class CostCenter(Base):
     gl_account: Mapped[str] = mapped_column(String(40), default="")
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow, onupdate=utcnow
+    )
 
     entries: Mapped[list[CostEntry]] = relationship(
         back_populates="center", cascade="all, delete-orphan"
@@ -38,13 +40,19 @@ class CostEntry(Base):
     __tablename__ = "cost_entries"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    center_id: Mapped[int] = mapped_column(ForeignKey("cost_centers.id"), nullable=False)
-    appointment_id: Mapped[int | None] = mapped_column(ForeignKey("appointments.id"), nullable=True)
+    center_id: Mapped[int] = mapped_column(
+        ForeignKey("cost_centers.id"), nullable=False
+    )
+    appointment_id: Mapped[int | None] = mapped_column(
+        ForeignKey("appointments.id"), nullable=True
+    )
     description: Mapped[str] = mapped_column(String(300), default="")
     amount_minor: Mapped[int] = mapped_column(Integer, default=0)
     entry_date: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     posted: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow, onupdate=utcnow
+    )
 
     center: Mapped[CostCenter] = relationship(back_populates="entries")

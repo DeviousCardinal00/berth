@@ -102,12 +102,8 @@ def test_compute_demurrage_daily(db_session):
     carrier = make_carrier(db_session, scac="DMRR")
     start = datetime(2026, 3, 1, tzinfo=UTC)
     record = detention_svc.compute_demurrage_daily(
-        db_session,
-        carrier.id,
-        free_days=1,
-        rate_per_day_minor=5000,
-        start_at=start,
-        end_at=start + timedelta(days=2, hours=1),
+        db_session, carrier.id, free_days=1, rate_per_day_minor=5000,
+        start_at=start, end_at=start + timedelta(days=2, hours=1),
     )
     db_session.commit()
     assert record.billable_minutes == 2
@@ -118,12 +114,8 @@ def test_invoiced_amount(db_session):
     carrier = make_carrier(db_session, scac="INVD")
     start = datetime(2026, 3, 1, tzinfo=UTC)
     record = detention_svc.compute_demurrage_daily(
-        db_session,
-        carrier.id,
-        free_days=0,
-        rate_per_day_minor=1000,
-        start_at=start,
-        end_at=start + timedelta(days=1),
+        db_session, carrier.id, free_days=0, rate_per_day_minor=1000,
+        start_at=start, end_at=start + timedelta(days=1),
     )
     db_session.commit()
     detention_svc.mark_invoiced(db_session, record.id, 5)

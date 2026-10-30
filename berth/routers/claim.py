@@ -66,9 +66,7 @@ def resolve_claim(
     return claim
 
 
-@router.post(
-    "/{claim_id}/photos", response_model=ClaimPhotoRead, status_code=status.HTTP_201_CREATED
-)
+@router.post("/{claim_id}/photos", response_model=ClaimPhotoRead, status_code=status.HTTP_201_CREATED)
 def add_photo(claim_id: int, data: ClaimPhotoCreate, db: Session = Depends(get_db)):
     photo = svc.add_photo(db, claim_id, data.url, data.caption)
     db.commit()

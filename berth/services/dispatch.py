@@ -31,7 +31,9 @@ def get_plan(db: Session, plan_id: int) -> DispatchPlan:
 
 
 def get_plan_by_number(db: Session, plan_number: str) -> DispatchPlan | None:
-    return db.scalar(select(DispatchPlan).where(DispatchPlan.plan_number == plan_number))
+    return db.scalar(
+        select(DispatchPlan).where(DispatchPlan.plan_number == plan_number)
+    )
 
 
 def create_plan(
@@ -99,7 +101,9 @@ def add_stop(
     db: Session, plan_id: int, data: LoadStopCreate, *, user_id: int | None = None
 ) -> LoadStop:
     plan = get_plan(db, plan_id)
-    max_seq = db.scalar(select(func.max(LoadStop.stop_sequence)).where(LoadStop.plan_id == plan_id))
+    max_seq = db.scalar(
+        select(func.max(LoadStop.stop_sequence)).where(LoadStop.plan_id == plan_id)
+    )
     next_seq = 0 if max_seq is None else max_seq + 1
     stop = LoadStop(
         plan_id=plan.id,
@@ -115,7 +119,9 @@ def add_stop(
     return stop
 
 
-def complete_stop(db: Session, stop_id: int, *, user_id: int | None = None) -> LoadStop:
+def complete_stop(
+    db: Session, stop_id: int, *, user_id: int | None = None
+) -> LoadStop:
     stop = db.get(LoadStop, stop_id)
     if stop is None:
         raise NotFoundError(f"Load stop {stop_id} not found")
@@ -126,7 +132,9 @@ def complete_stop(db: Session, stop_id: int, *, user_id: int | None = None) -> L
 
 
 def plan_counts_by_status(db: Session) -> dict[str, int]:
-    rows = db.execute(select(DispatchPlan.status, func.count()).group_by(DispatchPlan.status)).all()
+    rows = db.execute(
+        select(DispatchPlan.status, func.count()).group_by(DispatchPlan.status)
+    ).all()
     return {status: count for status, count in rows}
 
 
@@ -143,6 +151,8 @@ def _audit(
     user_id: int | None,
     changes: dict,
 ) -> None:
-    log = AuditLog(entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id)
+    log = AuditLog(
+        entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id
+    )
     log.set_changes(changes)
     db.add(log)

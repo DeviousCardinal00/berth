@@ -12,9 +12,7 @@ from berth.services import timezone as tz_svc
 
 
 def test_add_holiday(db_session):
-    holiday = holiday_svc.add_holiday(
-        db_session, name="Independence Day", holiday_date=date(2026, 7, 4)
-    )
+    holiday = holiday_svc.add_holiday(db_session, name="Independence Day", holiday_date=date(2026, 7, 4))
     db_session.commit()
     assert holiday.name == "Independence Day"
     assert holiday_svc.is_holiday(db_session, date(2026, 7, 4)) is True

@@ -37,18 +37,12 @@ def get_key(db: Session, key_id: int) -> APIKey:
 
 
 def create_key(
-    db: Session,
-    *,
-    user_id: int | None = None,
-    label: str = "",
+    db: Session, *, user_id: int | None = None, label: str = "",
     expires_at: datetime | None = None,
 ) -> tuple[APIKey, str]:
     raw, prefix, digest = generate_api_key()
     key = APIKey(
-        user_id=user_id,
-        label=label,
-        key_prefix=prefix,
-        key_hash=digest,
+        user_id=user_id, label=label, key_prefix=prefix, key_hash=digest,
         expires_at=expires_at,
     )
     db.add(key)

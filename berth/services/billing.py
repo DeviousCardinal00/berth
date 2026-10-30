@@ -29,7 +29,9 @@ def get_rule(db: Session, rule_id: int) -> BillingRule:
     return rule
 
 
-def create_rule(db: Session, data: BillingRuleCreate, *, user_id: int | None = None) -> BillingRule:
+def create_rule(
+    db: Session, data: BillingRuleCreate, *, user_id: int | None = None
+) -> BillingRule:
     rule = BillingRule(
         name=data.name,
         rule_type=data.rule_type,
@@ -89,7 +91,9 @@ def set_rule_active(
     return rule
 
 
-def list_charges(db: Session, appointment_id: int | None = None) -> list[AccessorialCharge]:
+def list_charges(
+    db: Session, appointment_id: int | None = None
+) -> list[AccessorialCharge]:
     stmt = select(AccessorialCharge).order_by(AccessorialCharge.created_at.desc())
     if appointment_id is not None:
         stmt = stmt.where(AccessorialCharge.appointment_id == appointment_id)
@@ -129,7 +133,9 @@ def create_charge(
     return charge
 
 
-def mark_invoiced(db: Session, charge_id: int, *, user_id: int | None = None) -> AccessorialCharge:
+def mark_invoiced(
+    db: Session, charge_id: int, *, user_id: int | None = None
+) -> AccessorialCharge:
     charge = get_charge(db, charge_id)
     if charge.invoiced:
         raise ConflictError(f"Accessorial charge {charge_id} already invoiced")
@@ -162,6 +168,8 @@ def _audit(
     user_id: int | None,
     changes: dict,
 ) -> None:
-    log = AuditLog(entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id)
+    log = AuditLog(
+        entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id
+    )
     log.set_changes(changes)
     db.add(log)

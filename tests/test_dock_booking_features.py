@@ -23,11 +23,7 @@ def test_booking_rejects_inactive_carrier(db_session):
     with pytest.raises(BusinessRuleError):
         appt_svc.create_appointment(
             db_session,
-            AppointmentCreate(
-                carrier_id=carrier.id,
-                scheduled_start=start,
-                scheduled_end=start + timedelta(hours=1),
-            ),
+            AppointmentCreate(carrier_id=carrier.id, scheduled_start=start, scheduled_end=start + timedelta(hours=1)),
         )
 
 
@@ -36,9 +32,7 @@ def test_booking_active_carrier_ok(db_session):
     start = datetime(2026, 3, 2, 8, 0, tzinfo=UTC)
     appt = appt_svc.create_appointment(
         db_session,
-        AppointmentCreate(
-            carrier_id=carrier.id, scheduled_start=start, scheduled_end=start + timedelta(hours=1)
-        ),
+        AppointmentCreate(carrier_id=carrier.id, scheduled_start=start, scheduled_end=start + timedelta(hours=1)),
     )
     db_session.commit()
     assert appt.id is not None

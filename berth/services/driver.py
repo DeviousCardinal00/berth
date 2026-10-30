@@ -114,7 +114,9 @@ def list_assignments(db: Session, driver_id: int) -> list[DriverAssignment]:
     )
 
 
-def update_assignment_status(db: Session, assignment_id: int, status: str) -> DriverAssignment:
+def update_assignment_status(
+    db: Session, assignment_id: int, status: str
+) -> DriverAssignment:
     assignment = db.get(DriverAssignment, assignment_id)
     if assignment is None:
         raise NotFoundError(f"Assignment {assignment_id} not found")
@@ -150,7 +152,9 @@ def list_hos_logs(db: Session, driver_id: int) -> list[HosLog]:
     get_driver(db, driver_id)
     return list(
         db.scalars(
-            select(HosLog).where(HosLog.driver_id == driver_id).order_by(HosLog.start_at.desc())
+            select(HosLog)
+            .where(HosLog.driver_id == driver_id)
+            .order_by(HosLog.start_at.desc())
         )
     )
 
@@ -194,7 +198,9 @@ def add_endorsement(db: Session, data: DriverEndorsementCreate) -> DriverEndorse
 
 
 def driver_counts_by_status(db: Session) -> dict[str, int]:
-    rows = db.execute(select(Driver.status, func.count()).group_by(Driver.status)).all()
+    rows = db.execute(
+        select(Driver.status, func.count()).group_by(Driver.status)
+    ).all()
     return {status: count for status, count in rows}
 
 

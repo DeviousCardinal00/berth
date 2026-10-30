@@ -78,7 +78,9 @@ def test_record_movement_rejects_same_location(db_session):
     with pytest.raises(Exception):
         svc.record_movement(
             db_session,
-            EquipmentMovementCreate(equipment_id=eq.id, from_location="a", to_location="a"),
+            EquipmentMovementCreate(
+                equipment_id=eq.id, from_location="a", to_location="a"
+            ),
         )
 
 

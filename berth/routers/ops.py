@@ -26,12 +26,8 @@ def list_audit(
     db: Session = Depends(get_db),
 ):
     return audit_svc.list_logs(
-        db,
-        entity_type=entity_type,
-        entity_id=entity_id,
-        action=action,
-        user_id=user_id,
-        since=since,
+        db, entity_type=entity_type, entity_id=entity_id, action=action,
+        user_id=user_id, since=since,
     )
 
 
@@ -43,13 +39,8 @@ def list_notifications(channel: str | None = None, db: Session = Depends(get_db)
 @router.post("/notifications", response_model=NotificationRead, status_code=status.HTTP_201_CREATED)
 def enqueue_notification(data: NotificationCreate, db: Session = Depends(get_db)):
     note = notification_svc.enqueue(
-        db,
-        recipient=data.recipient,
-        subject=data.subject,
-        body=data.body,
-        channel=data.channel,
-        entity_type=data.entity_type,
-        entity_id=data.entity_id,
+        db, recipient=data.recipient, subject=data.subject, body=data.body,
+        channel=data.channel, entity_type=data.entity_type, entity_id=data.entity_id,
     )
     db.commit()
     return note

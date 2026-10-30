@@ -22,9 +22,7 @@ router = APIRouter(prefix="/invoices", tags=["invoices"])
 
 
 @router.get("", response_model=list[InvoiceRead])
-def list_invoices(
-    carrier_id: int | None = None, invoice_status: str | None = None, db: Session = Depends(get_db)
-):
+def list_invoices(carrier_id: int | None = None, invoice_status: str | None = None, db: Session = Depends(get_db)):
     return svc.list_invoices(db, carrier_id=carrier_id, status=invoice_status)
 
 
@@ -40,15 +38,10 @@ def create_invoice(data: InvoiceCreate, db: Session = Depends(get_db)):
     return invoice
 
 
-@router.post(
-    "/{invoice_id}/lines", response_model=InvoiceLineRead, status_code=status.HTTP_201_CREATED
-)
+@router.post("/{invoice_id}/lines", response_model=InvoiceLineRead, status_code=status.HTTP_201_CREATED)
 def add_line(invoice_id: int, data: InvoiceLineCreate, db: Session = Depends(get_db)):
     line = svc.add_line(
-        db,
-        invoice_id,
-        description=data.description,
-        quantity=data.quantity,
+        db, invoice_id, description=data.description, quantity=data.quantity,
         unit_price_minor=data.unit_price_minor,
     )
     db.commit()
@@ -97,9 +90,7 @@ def overdue(invoice_id: int, db: Session = Depends(get_db)):
     return invoice
 
 
-@router.post(
-    "/from-detention/{carrier_id}", response_model=InvoiceRead, status_code=status.HTTP_201_CREATED
-)
+@router.post("/from-detention/{carrier_id}", response_model=InvoiceRead, status_code=status.HTTP_201_CREATED)
 def invoice_detention(carrier_id: int, db: Session = Depends(get_db)):
     invoice = svc.invoice_detention(db, carrier_id)
     db.commit()
@@ -109,11 +100,8 @@ def invoice_detention(carrier_id: int, db: Session = Depends(get_db)):
 @router.post("/credit-notes", response_model=CreditNoteRead, status_code=status.HTTP_201_CREATED)
 def create_credit_note(data: CreditNoteCreate, db: Session = Depends(get_db)):
     note = svc.create_credit_note(
-        db,
-        invoice_id=data.invoice_id,
-        carrier_id=data.carrier_id,
-        amount_minor=data.amount_minor,
-        reason=data.reason,
+        db, invoice_id=data.invoice_id, carrier_id=data.carrier_id,
+        amount_minor=data.amount_minor, reason=data.reason,
     )
     db.commit()
     return note

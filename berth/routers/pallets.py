@@ -31,20 +31,15 @@ def get_sku(sku_id: int, db: Session = Depends(get_db)):
 @router.post("/skus", response_model=SkuRead, status_code=status.HTTP_201_CREATED)
 def create_sku(data: SkuCreate, db: Session = Depends(get_db)):
     sku = svc.create_sku(
-        db,
-        sku=data.sku,
-        description=data.description,
-        unit_of_measure=data.unit_of_measure,
-        weight_kg=data.weight_kg,
+        db, sku=data.sku, description=data.description,
+        unit_of_measure=data.unit_of_measure, weight_kg=data.weight_kg,
     )
     db.commit()
     return sku
 
 
 @router.get("", response_model=list[PalletRead])
-def list_pallets(
-    sku_id: int | None = None, pallet_status: str | None = None, db: Session = Depends(get_db)
-):
+def list_pallets(sku_id: int | None = None, pallet_status: str | None = None, db: Session = Depends(get_db)):
     return svc.list_pallets(db, sku_id=sku_id, status=pallet_status)
 
 

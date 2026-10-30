@@ -41,7 +41,9 @@ def get_equipment(db: Session, equipment_id: int) -> Equipment:
 
 
 def get_equipment_by_asset(db: Session, asset_number: str) -> Equipment | None:
-    return db.scalar(select(Equipment).where(Equipment.asset_number == asset_number.upper()))
+    return db.scalar(
+        select(Equipment).where(Equipment.asset_number == asset_number.upper())
+    )
 
 
 def create_equipment(
@@ -214,7 +216,9 @@ def equipment_counts_by_type(db: Session) -> dict[str, int]:
 
 
 def equipment_counts_by_status(db: Session) -> dict[str, int]:
-    rows = db.execute(select(Equipment.status, func.count()).group_by(Equipment.status)).all()
+    rows = db.execute(
+        select(Equipment.status, func.count()).group_by(Equipment.status)
+    ).all()
     return {status: count for status, count in rows}
 
 
@@ -226,6 +230,8 @@ def _audit(
     user_id: int | None,
     changes: dict,
 ) -> None:
-    log = AuditLog(entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id)
+    log = AuditLog(
+        entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id
+    )
     log.set_changes(changes)
     db.add(log)

@@ -52,7 +52,9 @@ def test_set_inactive(db_session):
 def test_add_entry(db_session):
     center = _create_center(db_session)
     db_session.commit()
-    entry = svc.add_entry(db_session, CostEntryCreate(center_id=center.id, amount_minor=1500))
+    entry = svc.add_entry(
+        db_session, CostEntryCreate(center_id=center.id, amount_minor=1500)
+    )
     db_session.commit()
     assert entry.id is not None
     assert entry.posted is False

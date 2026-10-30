@@ -48,10 +48,7 @@ def list_appointments_paginated(
     from berth.pagination import pagination_meta
 
     items, total = svc.list_paginated(
-        db,
-        page=page,
-        per_page=per_page,
-        carrier_id=carrier_id,
+        db, page=page, per_page=per_page, carrier_id=carrier_id,
         status=appointment_status,
     )
     meta = pagination_meta(page, per_page, total)

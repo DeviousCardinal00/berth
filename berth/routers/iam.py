@@ -36,13 +36,8 @@ def list_users(db: Session = Depends(get_db)):
 @router.post("/users", response_model=UserRead, status_code=status.HTTP_201_CREATED)
 def create_user(data: UserCreate, db: Session = Depends(get_db)):
     user = user_svc.create_user(
-        db,
-        username=data.username,
-        password=data.password,
-        email=data.email,
-        display_name=data.display_name,
-        role_id=data.role_id,
-        active=data.active,
+        db, username=data.username, password=data.password, email=data.email,
+        display_name=data.display_name, role_id=data.role_id, active=data.active,
     )
     db.commit()
     return user

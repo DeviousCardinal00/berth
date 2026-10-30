@@ -19,7 +19,9 @@ router = APIRouter(prefix="/forecast", tags=["forecast"])
 
 @router.post("", response_model=ForecastSnapshotRead, status_code=status.HTTP_201_CREATED)
 def create_snapshot(data: ForecastSnapshotCreate, db: Session = Depends(get_db)):
-    snapshot = svc.create_snapshot(db, data.snapshot_type, horizon_days=data.horizon_days)
+    snapshot = svc.create_snapshot(
+        db, data.snapshot_type, horizon_days=data.horizon_days
+    )
     db.commit()
     return snapshot
 

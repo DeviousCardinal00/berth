@@ -37,7 +37,9 @@ class ForecastBucket(Base):
     __tablename__ = "forecast_buckets"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    snapshot_id: Mapped[int] = mapped_column(ForeignKey("forecast_snapshots.id"), nullable=False)
+    snapshot_id: Mapped[int] = mapped_column(
+        ForeignKey("forecast_snapshots.id"), nullable=False
+    )
     bucket_date: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     forecasted_count: Mapped[int] = mapped_column(default=0)
     actual_count: Mapped[int] = mapped_column(default=0)

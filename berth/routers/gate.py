@@ -44,9 +44,7 @@ def on_site(db: Session = Depends(get_db)):
 
 @router.post("/check-in/{appointment_id}/verify", response_model=AppointmentRead)
 def check_in_with_trailer(
-    appointment_id: int,
-    trailer_number: str,
-    at: datetime | None = None,
+    appointment_id: int, trailer_number: str, at: datetime | None = None,
     db: Session = Depends(get_db),
 ):
     appt = svc.check_in_with_trailer(db, appointment_id, trailer_number, at=at)
