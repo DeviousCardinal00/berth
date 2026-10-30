@@ -40,14 +40,18 @@ def test_record_move_quantity_must_be_positive(db_session):
     sku = pallet_svc.create_sku(db_session, sku="INV2")
     db_session.commit()
     with pytest.raises(ValidationError):
-        svc.record_move(db_session, sku_id=sku.id, from_location_id=None, to_location_id=None, quantity=0)
+        svc.record_move(
+            db_session, sku_id=sku.id, from_location_id=None, to_location_id=None, quantity=0
+        )
 
 
 def test_record_move_requires_location(db_session):
     sku = pallet_svc.create_sku(db_session, sku="INV3")
     db_session.commit()
     with pytest.raises(ValidationError):
-        svc.record_move(db_session, sku_id=sku.id, from_location_id=None, to_location_id=None, quantity=5)
+        svc.record_move(
+            db_session, sku_id=sku.id, from_location_id=None, to_location_id=None, quantity=5
+        )
 
 
 def test_record_move_unknown_sku(db_session):
@@ -60,8 +64,12 @@ def test_on_hand_net(db_session):
     db_session.commit()
     loc = svc.create_location(db_session, code="R4")
     db_session.commit()
-    svc.record_move(db_session, sku_id=sku.id, to_location_id=loc.id, quantity=100, from_location_id=None)
-    svc.record_move(db_session, sku_id=sku.id, from_location_id=loc.id, quantity=30, to_location_id=None)
+    svc.record_move(
+        db_session, sku_id=sku.id, to_location_id=loc.id, quantity=100, from_location_id=None
+    )
+    svc.record_move(
+        db_session, sku_id=sku.id, from_location_id=loc.id, quantity=30, to_location_id=None
+    )
     db_session.commit()
     assert svc.on_hand(db_session, sku.id, loc.id) == 70
 
@@ -71,6 +79,8 @@ def test_list_moves_by_sku(db_session):
     db_session.commit()
     loc = svc.create_location(db_session, code="R5")
     db_session.commit()
-    svc.record_move(db_session, sku_id=sku.id, to_location_id=loc.id, quantity=5, from_location_id=None)
+    svc.record_move(
+        db_session, sku_id=sku.id, to_location_id=loc.id, quantity=5, from_location_id=None
+    )
     db_session.commit()
     assert len(svc.list_moves(db_session, sku_id=sku.id)) == 1

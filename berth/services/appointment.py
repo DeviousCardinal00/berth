@@ -23,13 +23,22 @@ TERMINAL_STATUSES = {
 }
 
 TRANSITIONS: dict[str, set[str]] = {
-    AppointmentStatus.REQUESTED.value: {AppointmentStatus.SCHEDULED.value, AppointmentStatus.CANCELLED.value},
+    AppointmentStatus.REQUESTED.value: {
+        AppointmentStatus.SCHEDULED.value,
+        AppointmentStatus.CANCELLED.value,
+    },
     AppointmentStatus.SCHEDULED.value: {
         AppointmentStatus.ASSIGNED.value,
         AppointmentStatus.CANCELLED.value,
     },
-    AppointmentStatus.ASSIGNED.value: {AppointmentStatus.CHECKED_IN.value, AppointmentStatus.CANCELLED.value},
-    AppointmentStatus.CHECKED_IN.value: {AppointmentStatus.AT_DOCK.value, AppointmentStatus.COMPLETED.value},
+    AppointmentStatus.ASSIGNED.value: {
+        AppointmentStatus.CHECKED_IN.value,
+        AppointmentStatus.CANCELLED.value,
+    },
+    AppointmentStatus.CHECKED_IN.value: {
+        AppointmentStatus.AT_DOCK.value,
+        AppointmentStatus.COMPLETED.value,
+    },
     AppointmentStatus.AT_DOCK.value: {AppointmentStatus.COMPLETED.value},
     AppointmentStatus.COMPLETED.value: set(),
     AppointmentStatus.CANCELLED.value: set(),
@@ -101,7 +110,11 @@ def update_appointment(db: Session, appointment_id: int, data: AppointmentUpdate
     appt = get_appointment(db, appointment_id)
     if appt.status in TERMINAL_STATUSES:
         raise BusinessRuleError(f"Cannot update appointment in status {appt.status}")
-    if data.dock_id is not None or data.scheduled_start is not None or data.scheduled_end is not None:
+    if (
+        data.dock_id is not None
+        or data.scheduled_start is not None
+        or data.scheduled_end is not None
+    ):
         start = ensure_aware(data.scheduled_start) if data.scheduled_start else appt.scheduled_start
         end = ensure_aware(data.scheduled_end) if data.scheduled_end else appt.scheduled_end
         if end <= start:
@@ -165,9 +178,7 @@ def assign_dock(db: Session, appointment_id: int, dock_id: int | None = None) ->
         raise BusinessRuleError(
             f"Dock {dock.code} ({dock.dock_type}) does not support {appt.operation}"
         )
-    _assert_no_overlap(
-        db, dock_id, appt.scheduled_start, appt.scheduled_end, exclude_id=appt.id
-    )
+    _assert_no_overlap(db, dock_id, appt.scheduled_start, appt.scheduled_end, exclude_id=appt.id)
     appt.dock_id = dock_id
     appt.status = AppointmentStatus.ASSIGNED.value
     return appt
@@ -191,21 +202,14 @@ def _transition(db: Session, appointment_id: int, target: str) -> Appointment:
     appt = get_appointment(db, appointment_id)
     allowed = TRANSITIONS.get(appt.status, set())
     if target not in allowed:
-        raise BusinessRuleError(
-            f"Cannot transition appointment from {appt.status} to {target}"
-        )
+        raise BusinessRuleError(f"Cannot transition appointment from {appt.status} to {target}")
     appt.status = target
     return appt
 
 
 def _first_available_dock(db: Session, operation: str) -> Dock | None:
-    docks = db.scalars(
-        select(Dock).where(Dock.active.is_(True))
-    ).all()
-    usable = [
-        d for d in docks
-        if d.dock_type in {"dual", operation}
-    ]
+    docks = db.scalars(select(Dock).where(Dock.active.is_(True))).all()
+    usable = [d for d in docks if d.dock_type in {"dual", operation}]
     for dock in usable:
         if not _dock_has_conflict(db, dock.id):
             return dock
@@ -216,8 +220,11 @@ def _dock_has_conflict(db: Session, dock_id: int) -> bool:
     stmt = select(Appointment).where(
         Appointment.dock_id == dock_id,
         Appointment.status.in_(
-            [AppointmentStatus.ASSIGNED.value, AppointmentStatus.CHECKED_IN.value,
-             AppointmentStatus.AT_DOCK.value]
+            [
+                AppointmentStatus.ASSIGNED.value,
+                AppointmentStatus.CHECKED_IN.value,
+                AppointmentStatus.AT_DOCK.value,
+            ]
         ),
     )
     return db.scalars(stmt).first() is not None
@@ -247,7 +254,9 @@ def reschedule(
     return appt
 
 
-def list_for_carrier(db: Session, carrier_id: int, *, status: str | None = None) -> list[Appointment]:
+def list_for_carrier(
+    db: Session, carrier_id: int, *, status: str | None = None
+) -> list[Appointment]:
     """List all appointments for a carrier, optionally filtered by status."""
     return list_appointments(db, carrier_id=carrier_id, status=status)
 
@@ -255,9 +264,7 @@ def list_for_carrier(db: Session, carrier_id: int, *, status: str | None = None)
 def count_by_status(db: Session) -> dict[str, int]:
     from sqlalchemy import func
 
-    rows = db.execute(
-        select(Appointment.status, func.count()).group_by(Appointment.status)
-    ).all()
+    rows = db.execute(select(Appointment.status, func.count()).group_by(Appointment.status)).all()
     return {status: count for status, count in rows}
 
 

@@ -29,9 +29,7 @@ def get_center_by_code(db: Session, code: str) -> CostCenter | None:
     return db.scalar(select(CostCenter).where(CostCenter.code == code))
 
 
-def create_center(
-    db: Session, data: CostCenterCreate, *, user_id: int | None = None
-) -> CostCenter:
+def create_center(db: Session, data: CostCenterCreate, *, user_id: int | None = None) -> CostCenter:
     if get_center_by_code(db, data.code) is not None:
         raise ConflictError(f"Cost center code {data.code} already exists")
     center = CostCenter(
@@ -75,17 +73,11 @@ def set_center_active(
 def list_entries(db: Session, center_id: int) -> list[CostEntry]:
     get_center(db, center_id)
     return list(
-        db.scalars(
-            select(CostEntry)
-            .where(CostEntry.center_id == center_id)
-            .order_by(CostEntry.id)
-        )
+        db.scalars(select(CostEntry).where(CostEntry.center_id == center_id).order_by(CostEntry.id))
     )
 
 
-def add_entry(
-    db: Session, data: CostEntryCreate, *, user_id: int | None = None
-) -> CostEntry:
+def add_entry(db: Session, data: CostEntryCreate, *, user_id: int | None = None) -> CostEntry:
     get_center(db, data.center_id)
     entry = CostEntry(
         center_id=data.center_id,
@@ -124,9 +116,7 @@ def post_entry(db: Session, entry_id: int, *, user_id: int | None = None) -> Cos
 def post_all(db: Session, center_id: int, *, user_id: int | None = None) -> int:
     get_center(db, center_id)
     rows = db.execute(
-        select(CostEntry).where(
-            CostEntry.center_id == center_id, CostEntry.posted.is_(False)
-        )
+        select(CostEntry).where(CostEntry.center_id == center_id, CostEntry.posted.is_(False))
     ).scalars()
     count = 0
     for entry in rows:
@@ -147,9 +137,7 @@ def center_totals(db: Session) -> dict[str, int]:
 
 
 def unposted_entries(db: Session) -> int:
-    return db.scalar(
-        select(func.count()).select_from(CostEntry).where(CostEntry.posted.is_(False))
-    )
+    return db.scalar(select(func.count()).select_from(CostEntry).where(CostEntry.posted.is_(False)))
 
 
 def _audit(
@@ -160,8 +148,6 @@ def _audit(
     user_id: int | None,
     changes: dict,
 ) -> None:
-    log = AuditLog(
-        entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id
-    )
+    log = AuditLog(entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id)
     log.set_changes(changes)
     db.add(log)

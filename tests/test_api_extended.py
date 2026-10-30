@@ -24,7 +24,12 @@ def test_inventory_reverse_http(client):
     loc_b = client.post("/inventory/locations", json={"code": "B"}).json()
     move = client.post(
         "/inventory/moves",
-        json={"sku_id": sku["id"], "from_location_id": loc_a["id"], "to_location_id": loc_b["id"], "quantity": 5},
+        json={
+            "sku_id": sku["id"],
+            "from_location_id": loc_a["id"],
+            "to_location_id": loc_b["id"],
+            "quantity": 5,
+        },
     ).json()
     client.post(f"/inventory/moves/{move['id']}/reverse")
     on_hand = client.get(f"/inventory/on-hand/{sku['id']}/{loc_b['id']}").json()
@@ -36,7 +41,12 @@ def test_location_summary_http(client):
     loc = client.post("/inventory/locations", json={"code": "C"}).json()
     client.post(
         "/inventory/moves",
-        json={"sku_id": sku["id"], "from_location_id": None, "to_location_id": loc["id"], "quantity": 7},
+        json={
+            "sku_id": sku["id"],
+            "from_location_id": None,
+            "to_location_id": loc["id"],
+            "quantity": 7,
+        },
     )
     summary = client.get(f"/inventory/locations/{loc['id']}/summary").json()
     assert summary[str(sku["id"])] == 7

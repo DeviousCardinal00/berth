@@ -55,13 +55,17 @@ def update_driver(driver_id: int, data: DriverUpdate, db: Session = Depends(get_
 
 
 @router.post("/{driver_id}/status", response_model=DriverRead)
-def set_driver_status(driver_id: int, status_: str = Query(..., alias="status"), db: Session = Depends(get_db)):
+def set_driver_status(
+    driver_id: int, status_: str = Query(..., alias="status"), db: Session = Depends(get_db)
+):
     driver = svc.set_driver_status(db, driver_id, status_)
     db.commit()
     return driver
 
 
-@router.post("/assignments", response_model=DriverAssignmentRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/assignments", response_model=DriverAssignmentRead, status_code=status.HTTP_201_CREATED
+)
 def create_assignment(data: DriverAssignmentCreate, db: Session = Depends(get_db)):
     assignment = svc.create_assignment(db, data)
     db.commit()
@@ -74,7 +78,9 @@ def list_assignments(driver_id: int, db: Session = Depends(get_db)):
 
 
 @router.patch("/assignments/{assignment_id}", response_model=DriverAssignmentRead)
-def update_assignment_status(assignment_id: int, status_: str = Query(..., alias="status"), db: Session = Depends(get_db)):
+def update_assignment_status(
+    assignment_id: int, status_: str = Query(..., alias="status"), db: Session = Depends(get_db)
+):
     assignment = svc.update_assignment_status(db, assignment_id, status_)
     db.commit()
     return assignment

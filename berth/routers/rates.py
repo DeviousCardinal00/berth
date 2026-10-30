@@ -20,8 +20,12 @@ def list_rates(active_only: bool = Query(False), db: Session = Depends(get_db)):
 @router.post("/rates", response_model=RateRead, status_code=status.HTTP_201_CREATED)
 def create_rate(data: RateCreate, db: Session = Depends(get_db)):
     rate = svc.create_rate(
-        db, code=data.code, name=data.name, rate_type=data.rate_type,
-        amount_minor=data.amount_minor, currency=data.currency,
+        db,
+        code=data.code,
+        name=data.name,
+        rate_type=data.rate_type,
+        amount_minor=data.amount_minor,
+        currency=data.currency,
     )
     db.commit()
     return rate
@@ -35,8 +39,12 @@ def list_surcharges(active_only: bool = Query(False), db: Session = Depends(get_
 @router.post("/surcharges", response_model=SurchargeRead, status_code=status.HTTP_201_CREATED)
 def create_surcharge(data: SurchargeCreate, db: Session = Depends(get_db)):
     surcharge = svc.create_surcharge(
-        db, code=data.code, name=data.name, kind=data.kind,
-        value_minor=data.value_minor, applies_to=data.applies_to,
+        db,
+        code=data.code,
+        name=data.name,
+        kind=data.kind,
+        value_minor=data.value_minor,
+        applies_to=data.applies_to,
     )
     db.commit()
     return surcharge

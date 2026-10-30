@@ -58,7 +58,9 @@ def test_list_rules_active_only(db_session):
 def test_create_charge_computes_amount(db_session):
     charge = svc.create_charge(
         db_session,
-        AccessorialChargeCreate(code="LUM", description="Lumper", quantity=4, unit_price_minor=2500),
+        AccessorialChargeCreate(
+            code="LUM", description="Lumper", quantity=4, unit_price_minor=2500
+        ),
     )
     db_session.commit()
     assert charge.amount_minor == 10000
@@ -103,7 +105,11 @@ def test_counts_by_type(db_session):
 
 
 def test_total_uninvoiced_charges(db_session):
-    svc.create_charge(db_session, AccessorialChargeCreate(code="X", quantity=5, unit_price_minor=100))
-    svc.create_charge(db_session, AccessorialChargeCreate(code="Y", quantity=1, unit_price_minor=300))
+    svc.create_charge(
+        db_session, AccessorialChargeCreate(code="X", quantity=5, unit_price_minor=100)
+    )
+    svc.create_charge(
+        db_session, AccessorialChargeCreate(code="Y", quantity=1, unit_price_minor=300)
+    )
     db_session.commit()
     assert svc.total_uninvoiced_charges(db_session) == 800

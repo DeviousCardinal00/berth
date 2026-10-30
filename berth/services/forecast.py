@@ -71,9 +71,7 @@ def snapshot_accuracy(db: Session, snapshot_id: int) -> float | None:
     """Mean absolute percentage error across buckets with actuals; None if none."""
     get_snapshot(db, snapshot_id)
     buckets = list(
-        db.scalars(
-            select(ForecastBucket).where(ForecastBucket.snapshot_id == snapshot_id)
-        )
+        db.scalars(select(ForecastBucket).where(ForecastBucket.snapshot_id == snapshot_id))
     )
     errors: list[float] = []
     for b in buckets:
@@ -114,8 +112,6 @@ def _audit(
     user_id: int | None,
     changes: dict,
 ) -> None:
-    log = AuditLog(
-        entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id
-    )
+    log = AuditLog(entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id)
     log.set_changes(changes)
     db.add(log)

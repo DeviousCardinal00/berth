@@ -36,9 +36,7 @@ class Driver(Base):
     license_expiry: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     medical_card_expiry: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(
-        UTCDateTime, default=utcnow, onupdate=utcnow
-    )
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 
     assignments: Mapped[list[DriverAssignment]] = relationship(
         back_populates="driver", cascade="all, delete-orphan"
@@ -65,9 +63,7 @@ class DriverAssignment(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     driver_id: Mapped[int] = mapped_column(ForeignKey("drivers.id"), nullable=False)
     equipment_id: Mapped[int | None] = mapped_column(ForeignKey("equipment.id"), nullable=True)
-    appointment_id: Mapped[int | None] = mapped_column(
-        ForeignKey("appointments.id"), nullable=True
-    )
+    appointment_id: Mapped[int | None] = mapped_column(ForeignKey("appointments.id"), nullable=True)
     status: Mapped[str] = mapped_column(String(20), default=AssignmentStatus.PLANNED.value)
     trip_origin: Mapped[str] = mapped_column(String(120), default="")
     trip_destination: Mapped[str] = mapped_column(String(120), default="")

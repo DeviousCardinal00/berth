@@ -17,8 +17,11 @@ def _make_appt(db, carrier, dock, offset_hours=0, trailer=""):
     appt = appt_svc.create_appointment(
         db,
         AppointmentCreate(
-            carrier_id=carrier.id, dock_id=dock.id, trailer_number=trailer,
-            scheduled_start=start, scheduled_end=start + timedelta(hours=1),
+            carrier_id=carrier.id,
+            dock_id=dock.id,
+            trailer_number=trailer,
+            scheduled_start=start,
+            scheduled_end=start + timedelta(hours=1),
         ),
     )
     return appt

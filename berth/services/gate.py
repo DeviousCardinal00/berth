@@ -18,7 +18,10 @@ def check_in(db: Session, appointment_id: int, *, at: datetime | None = None) ->
         raise BusinessRuleError("Cannot check in a cancelled appointment")
     if appt.status == AppointmentStatus.COMPLETED.value:
         raise BusinessRuleError("Appointment already completed")
-    if appt.status == AppointmentStatus.CHECKED_IN.value or appt.status == AppointmentStatus.AT_DOCK.value:
+    if (
+        appt.status == AppointmentStatus.CHECKED_IN.value
+        or appt.status == AppointmentStatus.AT_DOCK.value
+    ):
         raise BusinessRuleError("Appointment already checked in")
     if appt.dock_id is None:
         appt_svc.assign_dock(db, appointment_id)
@@ -30,9 +33,7 @@ def check_in(db: Session, appointment_id: int, *, at: datetime | None = None) ->
 def arrive_at_dock(db: Session, appointment_id: int, *, at: datetime | None = None) -> Appointment:
     appt = appt_svc.get_appointment(db, appointment_id)
     if appt.status != AppointmentStatus.CHECKED_IN.value:
-        raise BusinessRuleError(
-            f"Cannot arrive at dock from status {appt.status}"
-        )
+        raise BusinessRuleError(f"Cannot arrive at dock from status {appt.status}")
     appt.status = AppointmentStatus.AT_DOCK.value
     return appt
 
@@ -51,7 +52,8 @@ def checked_in_since(db: Session, since: datetime) -> list[Appointment]:
     """List appointments on-site (checked in) for staging/query purposes."""
     threshold = ensure_aware(since)
     return [
-        a for a in appt_svc.checked_in_appointments(db)
+        a
+        for a in appt_svc.checked_in_appointments(db)
         if a.checked_in_at is not None and a.checked_in_at >= threshold
     ]
 

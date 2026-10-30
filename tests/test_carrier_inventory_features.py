@@ -35,7 +35,12 @@ def test_carrier_summary(db_session):
     start = datetime(2026, 3, 2, 8, 0, tzinfo=UTC)
     appt_svc.create_appointment(
         db_session,
-        AppointmentCreate(carrier_id=carrier.id, dock_id=dock.id, scheduled_start=start, scheduled_end=start + timedelta(hours=1)),
+        AppointmentCreate(
+            carrier_id=carrier.id,
+            dock_id=dock.id,
+            scheduled_start=start,
+            scheduled_end=start + timedelta(hours=1),
+        ),
     )
     db_session.commit()
     summary = carrier_svc.carrier_summary(db_session, carrier.id)
@@ -80,7 +85,9 @@ def test_location_summary(db_session):
     db_session.commit()
     loc = inventory_svc.create_location(db_session, code="C")
     db_session.commit()
-    inventory_svc.record_move(db_session, sku_id=sku.id, to_location_id=loc.id, from_location_id=None, quantity=25)
+    inventory_svc.record_move(
+        db_session, sku_id=sku.id, to_location_id=loc.id, from_location_id=None, quantity=25
+    )
     db_session.commit()
     summary = inventory_svc.location_summary(db_session, loc.id)
     assert str(sku.id) in summary
@@ -92,7 +99,9 @@ def test_move_count(db_session):
     db_session.commit()
     loc = inventory_svc.create_location(db_session, code="D")
     db_session.commit()
-    inventory_svc.record_move(db_session, sku_id=sku.id, to_location_id=loc.id, from_location_id=None, quantity=1)
+    inventory_svc.record_move(
+        db_session, sku_id=sku.id, to_location_id=loc.id, from_location_id=None, quantity=1
+    )
     db_session.commit()
     assert inventory_svc.move_count(db_session, sku_id=sku.id) == 1
 

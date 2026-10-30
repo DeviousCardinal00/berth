@@ -33,9 +33,7 @@ def get_document(db: Session, document_id: int) -> EdiDocument:
 
 
 def get_document_by_number(db: Session, doc_number: str) -> EdiDocument | None:
-    return db.scalar(
-        select(EdiDocument).where(EdiDocument.doc_number == doc_number)
-    )
+    return db.scalar(select(EdiDocument).where(EdiDocument.doc_number == doc_number))
 
 
 def create_document(
@@ -57,9 +55,7 @@ def create_document(
     return document
 
 
-def mark_processed(
-    db: Session, document_id: int, *, user_id: int | None = None
-) -> EdiDocument:
+def mark_processed(db: Session, document_id: int, *, user_id: int | None = None) -> EdiDocument:
     document = get_document(db, document_id)
     document.status = "processed"
     document.processed_at = utcnow()
@@ -82,9 +78,7 @@ def add_transaction(
 ) -> EdiTransaction:
     document = get_document(db, data.document_id)
     max_seq = db.scalar(
-        select(func.max(EdiTransaction.sequence)).where(
-            EdiTransaction.document_id == document.id
-        )
+        select(func.max(EdiTransaction.sequence)).where(EdiTransaction.document_id == document.id)
     )
     sequence = (max_seq or 0) + 1
     transaction = EdiTransaction(
@@ -108,9 +102,7 @@ def add_transaction(
 
 
 def document_counts_by_status(db: Session) -> dict[str, int]:
-    rows = db.execute(
-        select(EdiDocument.status, func.count()).group_by(EdiDocument.status)
-    ).all()
+    rows = db.execute(select(EdiDocument.status, func.count()).group_by(EdiDocument.status)).all()
     return {status: count for status, count in rows}
 
 
@@ -129,8 +121,6 @@ def _audit(
     user_id: int | None,
     changes: dict,
 ) -> None:
-    log = AuditLog(
-        entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id
-    )
+    log = AuditLog(entity_type=entity_type, entity_id=entity_id, action=action, user_id=user_id)
     log.set_changes(changes)
     db.add(log)
