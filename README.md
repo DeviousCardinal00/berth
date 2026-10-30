@@ -25,11 +25,10 @@ tests/          pytest suite, one file per domain area
 
 ## Domains
 
-carriers, docks, yards, appointments, gate check-in/out, dock assignment rules,
-receiving, shipping, pallets/SKUs, inventory moves, detention & demurrage,
-invoices & credit notes, rates & surcharges, holidays & opening hours,
-time zones, audit log, users & roles, API keys, reports & CSV exports,
-notifications (outbox), and validation/errors.
+Model areas (one module each under `berth/models/`): apikey, appointment,
+audit, billing, carrier, claim, cost, detention, dispatch, dock, driver, edi,
+equipment, forecast, holiday, inventory, invoice, location, notification,
+pallet, rate, receiving, shipping, timezone, user, yard.
 
 ## Conventions
 
